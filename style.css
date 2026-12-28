@@ -1,0 +1,46 @@
+
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#000;--panel:#17131a;--line:#3a3040;--ink:#f1e9df;--acc:#e3a94b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px system-ui,sans-serif;display:flex}
+*{box-sizing:border-box}
+#view{flex:1;min-width:0;position:relative;touch-action:none}
+canvas{display:block}
+#cam{position:absolute;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap}
+aside{width:310px;overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:10px}
+h1{font:600 18px Georgia,serif;margin:0 0 8px}
+button,select{background:#241e29;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 9px;cursor:pointer;font:inherit}
+button.on{border-color:var(--acc);color:var(--acc)}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0;align-items:center}
+.card{border-top:1px solid var(--line);padding:7px 0}
+label{display:flex;gap:8px;align-items:center;margin:4px 0}
+label span{width:92px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--acc)}
+input[type=color]{width:44px;height:24px;border:0;background:none;padding:0}
+@media(max-width:700px){body{flex-direction:column}#view{flex:none;height:52%}aside{width:100%;flex:1;border-left:0;border-top:1px solid var(--line)}}
+#load,#modal{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#load{z-index:30;background:radial-gradient(ellipse at 50% 0,#4a3418,#000 65%);perspective:600px;transition:opacity .6s}
+#load h2{font:700 clamp(28px,8vw,56px) Georgia,serif;margin:0;color:#f6d28c;text-shadow:0 1px #b98a3e,0 2px #a5772f,0 3px #906524,0 4px #7a541b,0 5px #654313,0 12px 22px #000;animation:putar 3s ease-in-out infinite alternate}
+#load i{width:180px;height:4px;margin-top:28px;background:#e3a94b;transform-origin:left;animation:isi 2.6s forwards}
+#load small{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));font:900 18px system-ui;color:#fff;text-shadow:1px 1px #b22,2px 2px #a11,3px 3px #801,4px 4px #600,6px 8px 10px #000}
+@keyframes putar{from{transform:rotateY(-12deg) rotateX(8deg)}to{transform:rotateY(12deg) rotateX(8deg)}}
+@keyframes isi{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){#load h2{animation:none}}
+#modal{z-index:20;background:#000c}#modal[hidden]{display:none}
+#kotak{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;width:min(440px,100%);max-height:85%;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#kotak p{white-space:pre-wrap;text-align:left;line-height:1.6;margin:0}
+#kotak input{background:#000;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px;font-size:16px}
+@media(pointer:coarse){button{min-height:38px}input[type=range]{height:30px}}
+body.penuh aside{display:none}body.penuh #view{height:100%;flex:1}
+#latar{display:none;position:absolute;inset:0;width:100%;height:100%}#modal.awal #latar{display:block}
+#kotak{position:relative}
+#modal.awal #kotak{font-family:Georgia,'Times New Roman',serif;color:#f4ecd4}
+#modal.awal #kotak:not(.utama){background:#101a1fe6;border:1px solid #d9c38a;box-shadow:inset 0 0 0 3px #101a1f,inset 0 0 0 4px #d9c38a66}
+#modal.awal #kotak.utama{background:none;border:0;max-height:100%;gap:2px}
+.utama h1{font-size:15px;font-weight:400;letter-spacing:.14em;font-variant:small-caps;margin:0;text-shadow:0 2px 6px #000}
+.utama h1 b{display:block;font-size:clamp(40px,13vw,62px);letter-spacing:.03em;line-height:1.1;color:#f7e7b4;text-shadow:0 2px #7a5a25,0 4px 14px #000}
+.utama h1:after{content:'──── ◇◆◇ ────';display:block;font-size:13px;letter-spacing:0;color:#e9d49a;margin-bottom:12px}
+.utama button{background:none;border:1px solid transparent;color:#fff8e3;font:700 18px Georgia,serif;font-variant:small-caps;letter-spacing:.08em;padding:8px;text-shadow:0 1px 3px #000,0 0 12px #000}
+.utama button:hover,.utama button:focus-visible,.utama button.pilih{outline:0;background:linear-gradient(90deg,transparent,#111c1fe0 20% 80%,transparent);border-image:linear-gradient(90deg,transparent,#e9d49a,transparent) 1}
+.utama button.pilih:before{content:'◆  '}.utama button.pilih:after{content:'  ◆'}
+.utama small{margin-top:10px;font-size:11px;opacity:.85;text-shadow:0 1px 3px #000}
+@media(max-height:520px){.utama h1 b{font-size:32px}.utama button{min-height:32px;padding:3px;font-size:15px}.utama h1:after,.utama small{display:none}}
