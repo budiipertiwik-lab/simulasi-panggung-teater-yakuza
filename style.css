@@ -54,3 +54,18 @@ body.penuh aside{display:none}body.penuh #view{height:100%;flex:1}
 #pandu .row{margin:4px 0 0}
 .sorot-pandu{outline:2px solid #e3a94b;outline-offset:2px;animation:kedip 1s infinite alternate}
 @keyframes kedip{to{box-shadow:0 0 14px #e3a94b}}
+/* Panel kanan: gaya main menu */
+aside{background:radial-gradient(ellipse at 50% 0,#2a3b44 0,#111a1f 60%,#0a1014 100%);border-left:1px solid #d9c38a66;box-shadow:inset 3px 0 0 #101a1f,inset 4px 0 0 #d9c38a33;padding:14px 12px;font-family:Georgia,'Times New Roman',serif;color:#f4ecd4}
+aside h1{font:400 16px Georgia,serif;font-variant:small-caps;letter-spacing:.14em;color:#f7e7b4;text-align:center;margin:0 0 10px;text-shadow:0 2px 6px #000}
+aside h1:after{content:'──── ◇◆◇ ────';display:block;font-size:12px;letter-spacing:0;color:#e9d49a;margin-top:4px}
+aside b{font-variant:small-caps;letter-spacing:.1em;color:#e9d49a;font-weight:700;font-size:14px;text-shadow:0 1px 3px #000}
+aside p{color:#e9e0c8;font-family:Georgia,serif}
+aside button{background:linear-gradient(180deg,#1b2a31,#101a1f);border:1px solid #d9c38a55;color:#fff8e3;font:600 13px Georgia,serif;font-variant:small-caps;letter-spacing:.06em;border-radius:2px;padding:6px 9px;text-shadow:0 1px 2px #000;box-shadow:inset 0 0 0 1px #101a1f,inset 0 0 0 2px #d9c38a22}
+aside button:hover:not(:disabled){border-color:#e9d49a;background:linear-gradient(90deg,transparent,#1f3038 25%,#1f3038 75%,transparent)}
+aside button.on{border-color:#e9d49a;color:#f7e7b4;box-shadow:inset 0 0 10px #e9d49a44}
+aside button.on:before{content:'◆ ';font-size:9px}
+aside button:disabled{opacity:.4}
+aside .card{border-top:1px dashed #d9c38a55}
+aside label span{color:#e9e0c8}
+aside input[type=range]{accent-color:#e9d49a}
+aside .row{gap:6px}
