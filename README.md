@@ -8,3 +8,5 @@ teateryakuza
 "OJO MUNG WATON NGOMONG"
 
 https://budiipertiwik-lab.github.io/simulasi-panggung-teater-yakuza/
+
+traffic count : https://yakuza54.goatcounter.com/
