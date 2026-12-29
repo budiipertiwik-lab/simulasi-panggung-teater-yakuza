@@ -13,7 +13,7 @@ const flat=(c,o=1)=>new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,d
 for(let i=0;i<16;i++)B(scene,.372,.1,4,i%2?0x6b4a30:0x73513a,-2.8125+i*.375,-.05,0);
 B(scene,6,.6,4,0x1a1210,0,-.41,0);
 function grup(n){const g=new T.Group();scene.children.slice(n).forEach(c=>g.add(c));scene.add(g);return g}
-const lantai=grup(0);const D=6;var W=8;
+const lantai=grup(0);var D=6,W=8;
 R.localClippingEnabled=true;
 const kain=new T.MeshStandardMaterial({color:0x050505,roughness:1});
 M(scene,new T.PlaneGeometry(6.4,5.3),kain,0,1.95,-2.05);
@@ -28,11 +28,11 @@ const papan=scene.children.filter(o=>o.isSprite);papan.forEach(s=>scene.remove(s
 const pintu=grup(3);
 const rel=RZ.map((z,i)=>{const n=scene.children.length;for(const y of[4,4.12])C(scene,.025,.025,6.4,flat(0x55555f),0,y,z).rotation.z=Math.PI/2;for(let x=-3;x<=3;x+=.5)B(scene,.02,.12,.02,flat(0x55555f),x,4.06,z);const g=grup(n);g.add(papan[i]);return g});
 pintu.children.forEach(o=>o.userData={x0:o.position.x,s:Math.sign(o.position.x)});
-function ukuran(w){W=w;const k=(w+.4)/6.4,z=D/4,pz=2-D/2;
+function ukuran(w,d=6){W=w;D=d;const k=(w+.4)/6.4,z=D/4,pz=2-D/2;
  lantai.scale.set(w/6,1,z);lantai.position.z=pz;samping.scale.set(k,1,z);samping.position.z=pz;
  dinding.scale.x=k;dinding.position.z=pintu.position.z=4-D;pintu.children.forEach(o=>o.position.x=o.userData.x0+o.userData.s*(w/2-3));
  [.15,.5,.85].forEach((f,i)=>{RZ[i]=2-D*f;rel[i].position.z=RZ[i]-[1.4,0,-1.4][i];rel[i].scale.x=k;papan[i].scale.x=.8/k;papan[i].position.x=(.3-w/2)/k});
- batas[0].constant=batas[1].constant=(w+.4)/2;batas[2].constant=D-1.95;lamps.forEach(upd);mics.forEach(updM);document.querySelector('aside h1').textContent='Panggung 6 × '+w+' m';cam()}
+ batas[0].constant=batas[1].constant=(w+.4)/2;batas[2].constant=D-1.95;lamps.forEach(upd);mics.forEach(updM);document.querySelector('aside h1').textContent=w==6?'Panggung 6 × 4 m':'Panggung 6 × '+w+' m';cam()}
 
 // Penonton samar
 const dim=flat(0x6a6a78,.16);
@@ -174,10 +174,10 @@ addLamp(true);
 addMic(1,0);
 add('Wall foto',0,-1.7);add('Pohon 2 m',-2.5,-.3);add('Lampu taman',2.6,-.4);add('Bangku bambu',-1.3,.2);add('Meja',1.3,0);
 add('Bapak',-.3,.4);add('Ibu',.4,.5);pose='Duduk';add('Anak perempuan',-1.3,.25);pose='Berdiri';pick(null);draw();
-const snap=()=>JSON.stringify({d:W,amb:amb.intensity,lamps:lamps.map(({s,g,lens,cone,...d})=>d),mics:mics.map(m=>({rail:m.rail,x:m.x,rad:m.rad})),items:items.children.map(g=>({n:g.name,x:g.position.x,z:g.position.z,r:g.rotation.y,u:g.userData}))});
+const snap=()=>JSON.stringify({d:W,dp:D,amb:amb.intensity,lamps:lamps.map(({s,g,lens,cone,...d})=>d),mics:mics.map(m=>({rail:m.rail,x:m.x,rad:m.rad})),items:items.children.map(g=>({n:g.name,x:g.position.x,z:g.position.z,r:g.rotation.y,u:g.userData}))});
 const buang=o=>o.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}});
 function pulih(str){const d=JSON.parse(str);amb.intensity=d.amb;
- [...lamps].forEach(delLamp);mics.splice(0).forEach(m=>scene.remove(m.g,m.a));items.children.forEach(buang);items.clear();pick(null);ukuran(d.d||8);const cx=v=>Math.max(.1-W/2,Math.min(W/2-.1,v));
+ [...lamps].forEach(delLamp);mics.splice(0).forEach(m=>scene.remove(m.g,m.a));items.children.forEach(buang);items.clear();pick(null);ukuran(d.d||8,d.dp||6);const cx=v=>Math.max(.1-W/2,Math.min(W/2-.1,v));
  d.lamps.forEach(a=>{const l=addLamp(a.net);Object.assign(l,a);upd(l)});
  d.mics.forEach(a=>{addMic(a.rail,a.x);const m=mics[mics.length-1];m.rad=a.rad;updM(m)});
  d.items.forEach(a=>{add(a.n,cx(a.x),Math.max(2.1-D,a.z));sel.rotation.y=a.r;if(A[a.n]){sel.userData={...a.u};rebuild(sel)}});
@@ -197,7 +197,7 @@ function buka(hal){modal.hidden=false;kotak.innerHTML='';const judul=t=>E('h1',k
  modal.classList.toggle('awal',diAwal);kotak.className=hal=='awal'?'utama':'';
  if(hal=='awal'){const h=E('h1',kotak,'Simulasi Panggung Teater');E('b',h,"Yakuza'54");
   const u=sudah?b('Lanjutkan panggung',masuk):null,n=b('Buat baru',()=>buka('ukuran'));(u||n).className='pilih';b('Load panggung',()=>buka('load'));b('Setting',()=>buka('set'));b('About',()=>buka('about'));E('small',kotak,'Beta test')}
- if(hal=='ukuran'){judul('Pilih ukuran panggung');[4,8,12].forEach(n=>b('6 × '+n+' m',()=>{const d=JSON.parse(snap());d.d=n;d.lamps=d.lamps.filter(l=>l.net);d.mics=[];d.items=[];pulih(JSON.stringify(d));masuk()}))}
+ if(hal=='ukuran'){judul('Pilih ukuran panggung');[4,8,12].forEach(n=>b('6 × '+n+' m',()=>{const d=JSON.parse(snap());d.d=n==4?6:n;d.dp=n==4?4:6;d.lamps=d.lamps.filter(l=>l.net);d.mics=[];d.items=[];pulih(JSON.stringify(d));masuk()}))}
  if(hal=='menu'){judul('Menu');b('Panggung baru',()=>buka('ukuran'));b('Simpan panggung',()=>buka('simpan'));b('Load panggung',()=>buka('load'));b('Setting',()=>buka('set'));b('About',()=>buka('about'))}
  if(hal=='simpan'){judul('Simpan panggung');const i=E('input',kotak);i.type='text';i.placeholder='Nama adegan';const info=E('div',kotak);b('Simpan',()=>{const d=simpanan(),n=i.value.trim()||'Adegan '+(Object.keys(d).length+1);d[n]=snap();info.textContent=tulis(d)?'Tersimpan: '+n:'Gagal menyimpan. Browser ini menolak penyimpanan.'})}
  if(hal=='load'){judul('Load panggung');const d=simpanan();if(!Object.keys(d).length)E('div',kotak,'Belum ada simpanan. Simpan panggung dulu dari menu.');
