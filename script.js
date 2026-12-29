@@ -9,12 +9,12 @@ const vnoise=(x,y,p,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi
 const fbm=(u,v,p,s)=>{let t=0,a=.5,f=p;for(let k=0;k<4;k++){t+=a*vnoise(u*f,v*f,f,s+k);a*=.5;f*=2}return t/.9375};
 const tekstur=fn=>{const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=Math.max(0,Math.min(1,fn(i/n,j/n)))*255,o=(j*n+i)*4;im.data[o]=im.data[o+1]=im.data[o+2]=v;im.data[o+3]=255}x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 let _tx=null;const TX=()=>_tx||(_tx={rough:tekstur((u,v)=>.5+.5*fbm(u,v,4,1)),bump:tekstur((u,v)=>fbm(u,v,8,5)),kayu:tekstur((u,v)=>.5+.5*Math.sin(2*Math.PI*(v*8+2.5*fbm(u,v,4,9))))});
-const mat=c=>c.isMaterial?c:new T.MeshStandardMaterial({color:c,roughness:1,roughnessMap:TX().rough,bumpMap:TX().bump,bumpScale:.015});
+const mat=c=>c.isMaterial?c:new T.MeshStandardMaterial({color:c,roughness:1,flatShading:true,roughnessMap:TX().rough,bumpMap:TX().bump,bumpScale:.015});
 let _kayu=null;const kayuMat=()=>_kayu||(_kayu=new T.MeshStandardMaterial({color:0x4a3424,roughness:1,roughnessMap:TX().rough,bumpMap:TX().kayu,bumpScale:.025}));
 function M(p,g,c,x=0,y=0,z=0){const m=new T.Mesh(g,c.isMaterial?c:mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
 const B=(p,w,h,d,c,x,y,z)=>M(p,new T.BoxGeometry(w,h,d),c,x,y,z);
-const C=(p,a,b,h,c,x,y,z)=>M(p,new T.CylinderGeometry(a,b,h,12),c,x,y,z);
-const S=(p,r,c,x,y,z)=>M(p,new T.SphereGeometry(r,14,10),c,x,y,z);
+const C=(p,a,b,h,c,x,y,z)=>M(p,new T.CylinderGeometry(a,b,h,6),c,x,y,z);
+const S=(p,r,c,x,y,z)=>M(p,new T.SphereGeometry(r,8,6),c,x,y,z);
 const flat=(c,o=1)=>new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o==1});
 
 // Panggung, backdrop, pintu aktor, rel
@@ -125,10 +125,10 @@ const P={
 'Rumah bambu':g=>{const m=new T.Mesh(new T.PlaneGeometry(3.2,2.56),new T.MeshBasicMaterial({map:bambuTex(),transparent:true,alphaTest:.5}));m.position.y=1.28;g.add(m)},
 'Pohon 2 m':g=>{C(g,.07,.12,1.2,0x5a3a22,0,.6,0);[[0,1.55,0,.45],[-.28,1.35,.05,.3],[.3,1.42,-.05,.3],[.05,1.73,.05,.27]].forEach(a=>S(g,a[3],0x2f6b35,a[0],a[1],a[2]))}};
 // jenis: skala, baju, bawahan, rok, kepala
-const A={'Bapak':[1,0x8a5a2b,0x23232b,0,'peci'],'Ibu':[.95,0x8e2f55,0x5b3a1e,1,'hijab'],'Pria dewasa':[1,0x3d6ea5,0x30343c,0,'rambut'],'Wanita dewasa':[.95,0xd9d2c3,0x2f4858,1,'sanggul'],'Anak laki':[.66,0xe0a82e,0x28447a,0,'rambut'],'Anak perempuan':[.64,0xd1495b,0xd1495b,1,'kuncir'],'Nenek':[.9,0x7a4a6b,0x6b3d5e,1,'uban'],'Kakek':[.92,0x5a6b4a,0x3a4a3a,0,'kopyah']};
+const A={'Bapak':[1,0x8a5a2b,0x23232b,0,'peci'],'Ibu':[.95,0x8e2f55,0x5b3a1e,1,'hijab'],'Pria dewasa':[1,0x4fa34f,0x262b36,0,'rambut'],'Wanita dewasa':[.95,0xd9d2c3,0x2f4858,1,'sanggul'],'Anak laki':[.66,0xe0a82e,0x28447a,0,'rambut'],'Anak perempuan':[.64,0xd1495b,0xd1495b,1,'kuncir'],'Nenek':[.9,0x7a4a6b,0x6b3d5e,1,'uban'],'Kakek':[.92,0x5a6b4a,0x3a4a3a,0,'kopyah']};
 function person(g,type,o){
  const pose=o.pose,rad=Math.PI/180;
- const [k,top,bot,skirt,head]=A[type],skin=0xc98e6a,hair=0x17100d,b=new T.Group();g.add(b);
+ const [k,top,bot,skirt,head]=A[type],skin=0xe0a078,hair=0x17100d,b=new T.Group();g.add(b);
  const sit=pose=='Duduk',grd=['Duduk sila','Duduk simpuh','Duduk ngopi'].includes(pose),h=sit?.5/k:grd?.3/k:.86;
  if(grd){
   if(pose=='Duduk sila')for(const x of[-.1,.1]){B(b,.13,.12,.36,bot,x*1.7,.1,.14).rotation.y=-x*6;B(b,.11,.09,.3,bot,-x*.6,.05,.36).rotation.y=x*5;B(b,.13,.06,.2,0x111111,x*1.2,.03,.42)}
@@ -148,7 +148,7 @@ function person(g,type,o){
   t.rotation.set(-o['d'+kn]*rad,0,s*(.13+o[kn]*rad));
   C(t,.055,.05,.32,top,0,-.15,0);C(t,.042,.035,.28,skin,0,-.44,0);S(t,.045,skin,0,-.6,0)}
  const hd=new T.Group();b.add(hd);hd.position.y=h+.62;hd.rotation.set(o.tunduk*rad,o.toleh*rad,0,'YXZ');
- const y=.13,hc=(head=='uban'||head=='kopyah')?0xd8d4cc:hair;S(hd,.14,skin,0,y,0);
+ const y=.13,hc=(head=='uban'||head=='kopyah')?0xd8d4cc:(type=='Pria dewasa'?0x4a2e1e:hair);S(hd,.14,skin,0,y,0);
  for(const x of[-.05,.05])S(hd,.016,0x111111,x,y+.01,.132);
  if(head=='hijab'){S(hd,.165,0x2f7d6d,0,y+.02,-.035);C(hd,.14,.23,.25,0x2f7d6d,0,y-.18,-.06)}
  else{S(hd,.145,hc,0,y+.035,-.025);
@@ -157,6 +157,11 @@ function person(g,type,o){
   if(head=='peci')C(hd,.11,.12,.11,0x0c0c10,0,y+.17,0);
   if(head=='sanggul')S(hd,.09,hair,0,y,-.18);
   if(head=='kuncir')for(const x of[-.17,.17])S(hd,.065,hair,x,y,-.03)}
+  if(k<.8)hd.scale.setScalar(1.3);
+  const jg={Bapak:0x3a2418,'Pria dewasa':0x4a2e1e,Kakek:0xd8d4cc}[type];
+  if(jg)S(hd,.13,jg,0,y-.09,.06).scale.set(1,.55,.75);
+  if(type=='Pria dewasa'||type=='Bapak'){for(const x of[-.065,.065])B(hd,.085,.065,.02,0x111111,x,y+.02,.14);B(hd,.03,.015,.015,0x111111,0,y+.02,.145)}
+  if(type=='Pria dewasa'){{const hp=new T.Mesh(new T.TorusGeometry(.17,.025,4,8,Math.PI),mat(0x1f2328));hp.position.set(0,y+.02,0);hd.add(hp)};for(const x of[-.17,.17])C(hd,.055,.055,.06,0x1f2328,x,y,0).rotation.z=Math.PI/2;C(hd,.05,.02,.2,0x4a2e1e,0,y+.1,-.18).rotation.x=-.9}
  if(pose=='Bungkuk'){const up=new T.Group();up.position.y=h;up.rotation.x=.55;b.children.slice(upIdx).forEach(c=>{b.remove(c);c.position.y-=h;up.add(c)});b.add(up)}
  if(head=='uban'){const tk=C(b,.018,.018,.8,0x5a3a1e,.3,.4,.1);tk.rotation.z=-.08}
  b.scale.setScalar(k);
