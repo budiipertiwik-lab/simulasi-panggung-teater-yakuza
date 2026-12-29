@@ -44,3 +44,6 @@ body.penuh aside{display:none}body.penuh #view{height:100%;flex:1}
 .utama button.pilih:before{content:'◆  '}.utama button.pilih:after{content:'  ◆'}
 .utama small{margin-top:10px;font-size:11px;opacity:.85;text-shadow:0 1px 3px #000}
 @media(max-height:520px){.utama h1 b{font-size:32px}.utama button{min-height:32px;padding:3px;font-size:15px}.utama h1:after,.utama small{display:none}}
+.tautan{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.tautan a{color:#f7e7b4;padding:8px;overflow-wrap:anywhere}
+.tautan a{display:flex;align-items:center;gap:8px;text-align:left}.tautan img{width:32px;height:32px;flex:none;border-radius:50%;box-shadow:0 0 0 1px #d9c38a}

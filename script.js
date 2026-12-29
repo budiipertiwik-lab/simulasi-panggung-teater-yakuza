@@ -204,7 +204,11 @@ function buka(hal){modal.hidden=false;kotak.innerHTML='';const judul=t=>E('h1',k
   Object.keys(d).forEach(n=>{const r=E('div',kotak);r.className='row';E('b',r,n);btn(r,'Muat',()=>{pulih(d[n]);masuk()});btn(r,'Hapus',()=>{delete d[n];tulis(d);buka('load')})})}
  if(hal=='set'){judul('Setting');b('Kualitas: '+(hd?'Tinggi (ada bayangan)':'Hemat (lancar di HP)'),()=>{hd=!hd;R.setPixelRatio(Math.min(devicePixelRatio,hd?1.5:1.25));R.setSize(V.clientWidth,V.clientHeight);lamps.forEach(upd);buka('set')});
   b('Penonton: '+(penonton.visible?'tampil':'sembunyi'),()=>{penonton.visible=!penonton.visible;buka('set')});b('Sorot lampu: '+(beams?'tampil':'sembunyi'),()=>{beams=!beams;lamps.forEach(upd);draw();buka('set')});b('Area mic: '+(showMic?'tampil':'sembunyi'),()=>{showMic=!showMic;mics.forEach(updM);draw();buka('set')})}
- if(hal=='about'){judul('About');E('p',kotak,document.getElementById('tentang').content.textContent)}
+ if(hal=='about'){judul('About');E('p',kotak,document.getElementById('tentang').content.textContent);
+  const d=E('div',kotak);d.className='tautan';const a=(g,t,h)=>{const x=E('a',d),m=E('img',x);m.src=g;m.alt='';E('span',x,'| '+t);x.href=h;x.target='_blank';x.rel='noopener'};
+  a('aset/tiktok.png',"TikTok Teater Yakuza'54",'https://www.tiktok.com/@teater_yakuza54?lang=en');
+  a('aset/instagram.png',"Instagram Teater Yakuza'54",'https://www.instagram.com/teater_yakuza54/');
+  a('aset/email.png','Kasih Feedback mu : budiipertiwik@gmail.com','mailto:budiipertiwik@gmail.com')}
  if(!diAwal)b('Tutup',masuk);else if(hal!='awal')b('Kembali',()=>buka('awal'))}
 let diAwal=true,sudah=false;
 function masuk(){modal.hidden=true;diAwal=false;sudah=true;kotor=3;simpanOtomatis()}
