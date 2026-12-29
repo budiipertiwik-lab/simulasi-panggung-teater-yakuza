@@ -47,3 +47,10 @@ body.penuh aside{display:none}body.penuh #view{height:100%;flex:1}
 .tautan{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .tautan a{color:#f7e7b4;padding:8px;overflow-wrap:anywhere}
 .tautan a{display:flex;align-items:center;gap:8px;text-align:left}.tautan img{width:32px;height:32px;flex:none;border-radius:50%;box-shadow:0 0 0 1px #d9c38a}
+#pandu{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(380px,calc(100% - 16px));z-index:26;background:#17131a;border:1px solid #e3a94b;border-radius:8px;padding:10px 12px;box-shadow:0 6px 24px #000c;display:flex;flex-direction:column;gap:4px}
+#pandu small{color:#e3a94b;font-size:11px}
+#pandu b{font:600 16px Georgia,serif;color:#f4ecd4}
+#pandu p{margin:0;line-height:1.5;white-space:normal;text-align:left;color:var(--ink)}
+#pandu .row{margin:4px 0 0}
+.sorot-pandu{outline:2px solid #e3a94b;outline-offset:2px;animation:kedip 1s infinite alternate}
+@keyframes kedip{to{box-shadow:0 0 14px #e3a94b}}

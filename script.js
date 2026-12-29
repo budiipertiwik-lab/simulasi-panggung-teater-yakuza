@@ -10,7 +10,7 @@ const S=(p,r,c,x,y,z)=>M(p,new T.SphereGeometry(r,14,10),c,x,y,z);
 const flat=(c,o=1)=>new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o==1});
 
 // Panggung, backdrop, pintu aktor, rel
-for(let i=0;i<16;i++)B(scene,.372,.1,4,i%2?0x6b4a30:0x73513a,-2.8125+i*.375,-.05,0);
+for(let i=0;i<16;i++)B(scene,.372,.1,4,0x4a3424,-2.8125+i*.375,-.05,0);
 B(scene,6,.6,4,0x1a1210,0,-.41,0);
 function grup(n){const g=new T.Group();scene.children.slice(n).forEach(c=>g.add(c));scene.add(g);return g}
 const lantai=grup(0);var D=6,W=8;
@@ -21,7 +21,6 @@ const dinding=grup(1);
 for(const s of[-1,1])M(scene,new T.PlaneGeometry(4.15,5.3),kain,s*3.2,1.95,.02).rotation.y=-s*Math.PI/2;
 const samping=grup(2);
 const batas=[new T.Plane(new T.Vector3(1,0,0),3.2),new T.Plane(new T.Vector3(-1,0,0),3.2),new T.Plane(new T.Vector3(0,0,1),2.05),new T.Plane(new T.Vector3(0,1,0),0)];
-for(const x of[-2.4,2.4]){B(scene,.95,2.15,.04,flat(0x17100c),x,1.07,-2);for(const d of[-.5,.5])B(scene,.07,2.2,.08,0x8a6a3a,x+d,1.1,-1.97);B(scene,1.07,.08,.08,0x8a6a3a,x,2.22,-1.97);S(scene,.04,0xd8b15a,x-Math.sign(x)*.3,1.05,-1.95)}
 const RZ=[1.4,0,-1.4],RN=['Baris 1 (depan)','Baris 2 (tengah)','Baris 3 (belakang)'];
 RZ.forEach((z,i)=>{const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#e3a94b';x.font='bold 40px sans-serif';x.textAlign='center';x.fillText('Baris '+(i+1),128,46);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));s.position.set(-2.7,4.33,z);s.scale.set(.8,.2,1);scene.add(s)});
 const papan=scene.children.filter(o=>o.isSprite);papan.forEach(s=>scene.remove(s));
@@ -75,6 +74,20 @@ function addMic(rail=1,x=0){const m={rail,x,rad:.8,g:new T.Group(),a:new T.Group
 function updM(m){m.g.position.set(m.x,0,RZ[m.rail]);m.a.position.set(m.x,.012,RZ[m.rail]);m.a.scale.set(m.rad,1,m.rad);m.a.visible=showMic}
 
 // Properti dan aktor
+let _bambu=null;
+function bambuTex(){if(_bambu)return _bambu;const c=document.createElement('canvas');c.width=600;c.height=480;const x=c.getContext('2d');
+ let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+ x.fillStyle='#b8925a';x.fillRect(50,190,500,280);
+ for(let yy=190;yy<470;yy+=12)for(let xx=50;xx<550;xx+=12){x.fillStyle=((xx+yy)/12|0)%2?'#c9a46c':'#a47c48';x.fillRect(xx+1,yy+1,10,10)}
+ x.fillStyle='#6b4a28';x.fillRect(50,190,12,280);x.fillRect(538,190,12,280);x.fillRect(50,190,500,10);x.fillRect(50,460,500,10);
+ x.fillStyle='#5c3d20';x.fillRect(90,250,140,210);x.strokeStyle='#3e2a16';x.lineWidth=4;for(let yy=262;yy<460;yy+=26){x.beginPath();x.moveTo(94,yy);x.lineTo(226,yy);x.stroke()}
+ x.fillStyle='#3e2a16';x.fillRect(330,250,150,96);x.fillStyle='#2a1c10';x.fillRect(338,258,134,80);
+ x.fillStyle='#8d6a3c';for(let xx=350;xx<470;xx+=20)x.fillRect(xx,256,6,84);x.fillRect(330,300,150,6);
+ const top=px=>180-150*px/600,bot=px=>px<40?205:205-85*(px-40)/560;
+ x.beginPath();x.moveTo(0,top(0));x.lineTo(600,top(600));x.lineTo(600,bot(600));x.lineTo(40,bot(40));x.lineTo(0,205);x.closePath();x.fillStyle='#7a5a36';x.fill();
+ const pal=['#d8b77a','#b8914f','#8f6a3e','#a06d6e','#c79a8a','#c9a46c'];
+ for(let i=0;i<420;i++){const px=rnd()*600,py=top(px)+rnd()*(bot(px)-top(px)+8);x.strokeStyle=pal[(rnd()*pal.length)|0];x.lineWidth=2+rnd()*2;x.beginPath();x.moveTo(px,py);x.lineTo(px+14+rnd()*10,py+3+rnd()*4);x.stroke()}
+ _bambu=new T.CanvasTexture(c);return _bambu}
 const items=new T.Group();scene.add(items);
 const wood=0x7a4f2a,bam=0xc2a14d;
 const P={
@@ -83,19 +96,25 @@ const P={
 'Kursi taman':g=>{for(const z of[-.13,.02,.17])B(g,1.2,.05,.12,wood,0,.45,z);for(const y of[.68,.86])B(g,1.2,.11,.04,wood,0,y,-.24);for(const x of[-.55,.55]){B(g,.06,.9,.06,0x222222,x,.45,-.23);B(g,.06,.45,.06,0x222222,x,.22,.2)}},
 'Meja':g=>{B(g,1,.06,.65,wood,0,.74,0);for(const x of[-.43,.43])for(const z of[-.26,.26])B(g,.07,.72,.07,wood,x,.36,z)},
 'Bangku bambu':g=>{for(let i=0;i<6;i++)C(g,.035,.035,1.7,bam,0,.44,-.2+i*.08).rotation.z=Math.PI/2;for(const x of[-.72,.72]){for(const z of[-.18,.18])C(g,.045,.045,.44,bam,x,.22,z);C(g,.03,.03,.4,bam,x,.18,0).rotation.x=Math.PI/2}},
+'Rumah bambu':g=>{const m=new T.Mesh(new T.PlaneGeometry(3.2,2.56),new T.MeshBasicMaterial({map:bambuTex(),transparent:true,alphaTest:.5}));m.position.y=1.28;g.add(m)},
 'Pohon 2 m':g=>{C(g,.07,.12,1.2,0x5a3a22,0,.6,0);[[0,1.55,0,.45],[-.28,1.35,.05,.3],[.3,1.42,-.05,.3],[.05,1.73,.05,.27]].forEach(a=>S(g,a[3],0x2f6b35,a[0],a[1],a[2]))}};
 // jenis: skala, baju, bawahan, rok, kepala
 const A={'Bapak':[1,0x8a5a2b,0x23232b,0,'peci'],'Ibu':[.95,0x8e2f55,0x5b3a1e,1,'hijab'],'Pria dewasa':[1,0x3d6ea5,0x30343c,0,'rambut'],'Wanita dewasa':[.95,0xd9d2c3,0x2f4858,1,'sanggul'],'Anak laki':[.66,0xe0a82e,0x28447a,0,'rambut'],'Anak perempuan':[.64,0xd1495b,0xd1495b,1,'kuncir']};
 function person(g,type,o){
  const pose=o.pose,rad=Math.PI/180;
  const [k,top,bot,skirt,head]=A[type],skin=0xc98e6a,hair=0x17100d,b=new T.Group();g.add(b);
- const sit=pose=='Duduk',h=sit?.5/k:.86;
- for(const x of[-.1,.1]){
+ const sit=pose=='Duduk',grd=['Duduk sila','Duduk simpuh','Duduk ngopi'].includes(pose),h=sit?.5/k:grd?.3/k:.86;
+ if(grd){
+  if(pose=='Duduk sila')for(const x of[-.1,.1]){B(b,.13,.12,.36,bot,x*1.7,.1,.14).rotation.y=-x*6;B(b,.11,.09,.3,bot,-x*.6,.05,.36).rotation.y=x*5;B(b,.13,.06,.2,0x111111,x*1.2,.03,.42)}
+  if(pose=='Duduk simpuh')for(const x of[-.1,.1]){B(b,.13,.13,.3,bot,x,.2,.14).rotation.x=.9;B(b,.11,.08,.32,bot,x,.04,-.08);B(b,.13,.05,.1,0x111111,x,.03,-.26)}
+  if(pose=='Duduk ngopi'){B(b,.13,.12,.38,bot,-.1,.1,.2);B(b,.11,.1,.3,bot,-.1,.05,.42);B(b,.13,.06,.2,0x111111,-.1,.03,.55);B(b,.13,.12,.36,bot,.1,.3,.16).rotation.x=-.25;B(b,.11,.09,.28,bot,.1,.27,.36).rotation.x=-.9;B(b,.13,.06,.2,0x111111,.1,.22,.44)}
+ }
+ for(const x of(grd?[]:[-.1,.1])){
   if(sit){B(b,.13,.13,.42,bot,x,h,.18);B(b,.11,h-.05,.11,head=='rambut'&&k<1?skin:bot,x,h/2,.36)}
   else B(b,.13,h,.13,k<1&&!skirt?skin:bot,x,h/2,0);
   B(b,.13,.07,.22,0x111111,x,.035,sit?.41:.04)}
- if(k<1&&!skirt&&!sit)B(b,.36,.3,.18,bot,0,h-.12,0);
- if(skirt){if(sit){B(b,.4,.17,.46,bot,0,h,.17);C(b,.17,.2,h*.75,bot,0,h*.55,.34)}else C(b,.17,.28,h*(k<.8?.55:.85),bot,0,h-h*(k<.8?.55:.85)/2,0)}
+ if(k<1&&!skirt&&!sit&&!grd)B(b,.36,.3,.18,bot,0,h-.12,0);
+ if(skirt){if(sit||grd){B(b,.4,.17,.46,bot,0,h,.17);C(b,.17,.2,h*.75,bot,0,h*.55,.34)}else C(b,.17,.28,h*(k<.8?.55:.85),bot,0,h-h*(k<.8?.55:.85)/2,0)}
  C(b,.2,.16,.56,top,0,h+.28,0).scale.z=.65;
  if(type=='Bapak'||type=='Ibu')B(b,.03,.5,.02,0xe3c27a,0,h+.28,.13);
  for(const s of[-1,1]){const t=new T.Group();b.add(t);t.position.set(s*.23,h+.52,0);const kn=s>0?'kanan':'kiri';
@@ -115,9 +134,9 @@ let sel=null,pose='Berdiri';
 const ring=M(scene,new T.RingGeometry(.93,1,40),flat(0xe3a94b));ring.rotation.x=-Math.PI/2;ring.visible=false;
 function add(name,x=0,z=0){const g=new T.Group();g.name=name;if(P[name])P[name](g);else{g.userData={pose,kiri:0,kanan:0,dkiri:0,dkanan:0,toleh:0,tunduk:0};person(g,name,g.userData)}g.position.set(x,0,z);items.add(g);pick(g)}
 function rebuild(g){g.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}});g.clear();person(g,g.name,g.userData)}
-const GAYA={'Santai':[0,0,0,0],'Rentang':[80,80,0,0],'Angkat tangan':[160,160,0,0],'Menunjuk':[0,0,0,90],'Memohon':[0,0,65,65],'Melambai':[0,145,0,0]};
+const GAYA={'Santai':[0,0,0,0],'Rentang':[80,80,0,0],'Angkat tangan':[160,160,0,0],'Menunjuk':[0,0,0,90],'Tangan memohon':[0,0,65,65],'Melambai':[0,145,0,0]};
 function atur(p){const o=sel.userData,r=()=>{const d=E('div',p);d.className='row';return d};
- let w=r();['Berdiri','Duduk','Tiduran'].forEach(n=>btn(w,n,()=>{o.pose=n;rebuild(sel);draw()},o.pose==n));
+ let w=r();['Berdiri','Duduk','Duduk sila','Duduk simpuh','Duduk ngopi','Tiduran'].forEach(n=>btn(w,n,()=>{o.pose=n;rebuild(sel);draw()},o.pose==n));
  w=r();Object.keys(GAYA).forEach(n=>btn(w,n,()=>{[o.kiri,o.kanan,o.dkiri,o.dkanan]=GAYA[n];rebuild(sel);draw()}));
  [['Kiri ke samping','kiri',0,170],['Kanan ke samping','kanan',0,170],['Kiri ke depan','dkiri',-40,170],['Kanan ke depan','dkanan',-40,170],['Toleh kepala','toleh',-80,80],['Tunduk kepala','tunduk',-30,45]].forEach(a=>input(p,a[0],'range',o[a[1]],v=>{o[a[1]]=v;rebuild(sel)},a[2],a[3],5))}
 function pick(g){sel=g;ring.visible=!!g;if(g){ring.position.set(g.position.x,.02,g.position.z);ring.scale.setScalar(.55)}if(tab==2)draw()}
@@ -150,7 +169,7 @@ function draw(){
   E('div',body,'Ketuk benda di panggung, lalu seret untuk memindahkan.');
   if(sel){const r=row();E('b',r,sel.name);btn(r,'Putar',()=>sel.rotation.y+=Math.PI/8);btn(r,'Hapus',()=>{items.remove(sel);pick(null)});if(A[sel.name])atur(body)}
   E('b',body,'Properti');let r=row();Object.keys(P).forEach(n=>btn(r,n,()=>add(n,Math.random()*2-1,Math.random()-.5)));
-  E('b',body,'Pose aktor baru');r=row();['Berdiri','Duduk','Tiduran'].forEach(n=>btn(r,n,()=>{pose=n;draw()},pose==n));
+  E('b',body,'Pose aktor baru');r=row();['Berdiri','Duduk','Duduk sila','Duduk simpuh','Duduk ngopi','Tiduran'].forEach(n=>btn(r,n,()=>{pose=n;draw()},pose==n));
   E('b',body,'Aktor (masuk dari pintu)');r=row();let door=1;Object.keys(A).forEach(n=>btn(r,n,()=>{door=items.children.length%2?1:-1;add(n,door*(W/2-.6),2.7-D)}))}}
 
 // Kamera: azimut ±90°, elevasi 0–90°
@@ -196,9 +215,10 @@ const tulis=d=>{try{localStorage.setItem('yk54',JSON.stringify(d));return true}c
 function buka(hal){modal.hidden=false;kotak.innerHTML='';const judul=t=>E('h1',kotak,t),b=(t,f)=>btn(kotak,t,f);
  modal.classList.toggle('awal',diAwal);kotak.className=hal=='awal'?'utama':'';
  if(hal=='awal'){const h=E('h1',kotak,'Simulasi Panggung Teater');E('b',h,"Yakuza'54");
-  const u=sudah?b('Lanjutkan panggung',masuk):null,n=b('Buat baru',()=>buka('ukuran'));(u||n).className='pilih';b('Load panggung',()=>buka('load'));b('Setting',()=>buka('set'));b('About',()=>buka('about'));E('small',kotak,'Disclaimer: Simulasi ini dibuat untuk latihan perlampuan di panggung Teater.');E('small',kotak,'Dibuat oleh Seorang Member Mbok Pon, 2026')}
+  const u=sudah?b('Lanjutkan panggung',masuk):null,n=b('Buat baru',()=>buka('panduan'));(u||n).className='pilih';b('Load panggung',()=>buka('load'));b('Setting',()=>buka('set'));b('About',()=>buka('about'));E('small',kotak,'Disclaimer: Simulasi ini dibuat untuk latihan perlampuan di panggung Teater.');E('small',kotak,'Dibuat oleh Seorang Member Mbok Pon, 2026')}
+ if(hal=='panduan'){judul('Ikuti panduan?');E('p',kotak,'Panduan akan muncul di atas panggung. Setiap langkah menyorot tombol yang harus ditekan dan lanjut otomatis setelah dikerjakan. Anda bisa melewatinya kapan saja.');b('Ikuti panduan',()=>{panduAktif=true;buka('ukuran')});b('Skip',()=>buka('ukuran'))}
  if(hal=='ukuran'){judul('Pilih ukuran panggung');[4,8,12].forEach(n=>b('6 × '+n+' m',()=>{const d=JSON.parse(snap());d.d=n==4?6:n;d.dp=n==4?4:6;d.lamps=d.lamps.filter(l=>l.net);d.mics=[];d.items=[];pulih(JSON.stringify(d));masuk()}))}
- if(hal=='menu'){judul('Menu');b('Panggung baru',()=>buka('ukuran'));b('Simpan panggung',()=>buka('simpan'));b('Load panggung',()=>buka('load'));b('Setting',()=>buka('set'));b('About',()=>buka('about'))}
+ if(hal=='menu'){judul('Menu');b('Panduan',()=>{panduAktif=true;masuk()});b('Panggung baru',()=>buka('ukuran'));b('Simpan panggung',()=>buka('simpan'));b('Load panggung',()=>buka('load'));b('Setting',()=>buka('set'));b('About',()=>buka('about'))}
  if(hal=='simpan'){judul('Simpan panggung');const i=E('input',kotak);i.type='text';i.placeholder='Nama adegan';const info=E('div',kotak);b('Simpan',()=>{const d=simpanan(),n=i.value.trim()||'Adegan '+(Object.keys(d).length+1);d[n]=snap();info.textContent=tulis(d)?'Tersimpan: '+n:'Gagal menyimpan. Browser ini menolak penyimpanan.'})}
  if(hal=='load'){judul('Load panggung');const d=simpanan();if(!Object.keys(d).length)E('div',kotak,'Belum ada simpanan. Simpan panggung dulu dari menu.');
   Object.keys(d).forEach(n=>{const r=E('div',kotak);r.className='row';E('b',r,n);btn(r,'Muat',()=>{pulih(d[n]);masuk()});btn(r,'Hapus',()=>{delete d[n];tulis(d);buka('load')})})}
@@ -211,7 +231,31 @@ function buka(hal){modal.hidden=false;kotak.innerHTML='';const judul=t=>E('h1',k
   a('aset/email.png','Kasih Feedback mu : budiipertiwik@gmail.com','mailto:budiipertiwik@gmail.com')}
  if(!diAwal)b('Tutup',masuk);else if(hal!='awal')b('Kembali',()=>buka('awal'))}
 let diAwal=true,sudah=false;
-function masuk(){modal.hidden=true;diAwal=false;sudah=true;kotor=3;simpanOtomatis()}
+function masuk(){modal.hidden=true;diAwal=false;sudah=true;kotor=3;simpanOtomatis();if(panduAktif){panduAktif=false;mulaiPandu()}}
+// Panduan di dalam panggung
+let panduAktif=false,panduStep=-1,panduTimer=null;
+const cariTombol=(teks,dalam)=>[...document.querySelectorAll(dalam+' button')].find(x=>x.textContent.trim()==teks)||null;
+const PANDU=[
+ {j:'Panggung siap',t:()=>'Ukuran panggung '+W+' × '+D+' m sudah dipilih. Kita susun lampu, mic, dan aktor langkah demi langkah.'},
+ {j:'Pindah lampu netral',t:()=>'Lampu netral ada di Baris 2. Di kartu lampu netral, tekan "Baris 1" agar lampu pindah ke baris depan.',sorot:()=>cariTombol('Baris 1','#body'),ok:()=>lamps.some(l=>l.net&&l.rail==0)},
+ {j:'Tambah lampu RGB',t:()=>'Tekan "+ RGB Baris 1" untuk menambah lampu warna di baris depan.',sorot:()=>cariTombol('+ RGB Baris 1','#body'),ok:()=>lamps.some(l=>!l.net&&l.rail==0)},
+ {j:'Atur lampu',t:()=>'Geser "Lumens" atau "Suhu (K)" pada kartu lampu, lalu pastikan tombol Nyala aktif. Tekan Lanjut jika sudah.'},
+ {j:'Pasang mic',t:()=>'Buka tab Mic, lalu tekan "+ Gantung mic" untuk melihat area tangkap dialog.',sorot:()=>cariTombol('Mic','#tabs'),ok:()=>mics.length>0},
+ {j:'Tambah properti',t:()=>'Buka tab "Properti & aktor", lalu tekan salah satu properti untuk ditaruh di panggung. Ketuk benda lalu seret untuk memindahkannya.',sorot:()=>cariTombol('Properti & aktor','#tabs'),ok:()=>items.children.some(g=>!A[g.name])},
+ {j:'Masukkan aktor',t:()=>'Di bagian "Aktor (masuk dari pintu)", tekan satu aktor. Aktor akan muncul dari pintu.',ok:()=>items.children.some(g=>A[g.name])},
+ {j:'Lihat dari sudut lain',t:()=>'Tekan "Kiri" atau "Atas" untuk melihat panggung dari sudut berbeda, lalu "Depan" untuk kembali.',sorot:()=>cariTombol('Kiri','#cam')},
+ {j:'Selesai',t:()=>'Panggung sudah siap. Undo membatalkan langkah terakhir, dan adegan tersimpan otomatis. Panduan bisa dibuka lagi dari Menu.',selesai:true}
+];
+function panduSorot(){document.querySelectorAll('.sorot-pandu').forEach(e=>e.classList.remove('sorot-pandu'));const f=PANDU[panduStep]&&PANDU[panduStep].sorot;const e=f&&f();if(e)e.classList.add('sorot-pandu')}
+function panduTampil(){let c=document.getElementById('pandu');if(!c){c=document.createElement('div');c.id='pandu';document.body.appendChild(c)}
+ const s=PANDU[panduStep];c.innerHTML='';
+ E('small',c,'Panduan · langkah '+(panduStep+1)+' dari '+PANDU.length);E('b',c,s.j);E('p',c,s.t());
+ const r=document.createElement('div');r.className='row';c.appendChild(r);
+ if(s.selesai)btn(r,'Selesai',panduTutup);else{btn(r,'Lanjut',panduMaju);btn(r,'Lewati langkah',panduMaju)}
+ btn(r,'Tutup panduan',panduTutup);panduSorot()}
+function panduMaju(){panduStep++;if(panduStep>=PANDU.length)return panduTutup();panduTampil()}
+function panduTutup(){clearInterval(panduTimer);panduTimer=null;panduStep=-1;document.getElementById('pandu')?.remove();document.querySelectorAll('.sorot-pandu').forEach(e=>e.classList.remove('sorot-pandu'))}
+function mulaiPandu(){panduTutup();panduStep=0;panduTampil();panduTimer=setInterval(()=>{const s=PANDU[panduStep];if(!s)return;if(s.ok&&s.ok()){panduMaju();return}panduSorot()},300)}
 const bar=document.getElementById('cam');
 bar.prepend(btn(bar,'⏏ Keluar',()=>{diAwal=true;buka('awal')}),btn(bar,'☰ Menu',()=>buka('menu')),btn(bar,'↶ Undo',undo),btn(bar,'Layar penuh',()=>document.body.classList.toggle('penuh')));
 ['pointerdown','pointermove','pointerup','click','input','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>kotor=3,true));
