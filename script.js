@@ -126,28 +126,44 @@ const P={
 'Pohon 2 m':g=>{C(g,.07,.12,1.2,0x5a3a22,0,.6,0);[[0,1.55,0,.45],[-.28,1.35,.05,.3],[.3,1.42,-.05,.3],[.05,1.73,.05,.27]].forEach(a=>S(g,a[3],0x2f6b35,a[0],a[1],a[2]))}};
 // jenis: skala, baju, bawahan, rok, kepala
 const A={'Bapak':[1,0x8a5a2b,0x23232b,0,'peci'],'Ibu':[.95,0x8e2f55,0x5b3a1e,1,'hijab'],'Pria dewasa':[1,0x4fa34f,0x262b36,0,'rambut'],'Wanita dewasa':[.95,0xd9d2c3,0x2f4858,1,'sanggul'],'Anak laki':[.66,0xe0a82e,0x28447a,0,'rambut'],'Anak perempuan':[.64,0xd1495b,0xd1495b,1,'kuncir'],'Nenek':[.9,0x7a4a6b,0x6b3d5e,1,'uban'],'Kakek':[.92,0x5a6b4a,0x3a4a3a,0,'kopyah']};
+// Rigging: sendi bertingkat (pinggul > tulang belakang > leher > kepala, bahu > siku, pinggul > lutut > kaki)
+const rigAktif=new Set();
+const setJ=(r,key,v)=>{const [n,p]=r.j[key];if(p=='py')n.position.y=v;else n.rotation[p]=v};
+function stepRig(){for(const r of rigAktif){let jalan=false;for(const key in r.tgt){const c=r.cur[key],t=r.tgt[key];const v=Math.abs(t-c)<.0008?t:c+(t-c)*.22;r.cur[key]=v;if(v!==t)jalan=true;setJ(r,key,v)}if(!jalan)rigAktif.delete(r);kotor=3}}
+function applyRig(g,o,anim){const r=g.rig,k=r.k,pose=o.pose,rad=Math.PI/180,sit=pose=='Duduk',grd=['Duduk sila','Duduk simpuh','Duduk ngopi'].includes(pose);
+ const h=sit?.5/k:grd?.3/k:.86;
+ const t={pel:h,sp:0,hKi:0,hKa:0,hzKi:0,hzKa:0,lKi:0,lKa:0,bxKi:-o.dkiri*rad,bxKa:-o.dkanan*rad,bzKi:-(.13+o.kiri*rad),bzKa:.13+o.kanan*rad,sKi:-.2,sKa:-.2,hdx:o.tunduk*rad,hdy:o.toleh*rad};
+ if(pose=='Duduk'){t.hKi=t.hKa=-Math.PI/2;t.lKi=t.lKa=Math.PI/2}
+ else if(pose=='Duduk sila'){t.hKi=t.hKa=-1.35;t.hzKi=-.5;t.hzKa=.5;t.lKi=t.lKa=2.3}
+ else if(pose=='Duduk simpuh'){t.hKi=t.hKa=-.25;t.lKi=t.lKa=2.3}
+ else if(pose=='Duduk ngopi'){t.hKi=t.hKa=-Math.PI/2;t.lKi=Math.PI/2;t.lKa=.5}
+ else if(pose=='Bungkuk'){t.sp=.55;t.lKi=t.lKa=.25}
+ if(pose=='Tiduran'){r.b.rotation.x=-Math.PI/2;r.b.position.set(0,.14*k,.9*k)}else{r.b.rotation.x=0;r.b.position.set(0,0,0)}
+ if(anim){r.tgt=t;rigAktif.add(r);kotor=3}
+ else{for(const key in t){r.cur[key]=t[key];setJ(r,key,t[key])}r.tgt=t}
+}
 function person(g,type,o){
- const pose=o.pose,rad=Math.PI/180;
  const [k,top,bot,skirt,head]=A[type],skin=0xe0a078,hair=0x17100d,b=new T.Group();g.add(b);
- const sit=pose=='Duduk',grd=['Duduk sila','Duduk simpuh','Duduk ngopi'].includes(pose),h=sit?.5/k:grd?.3/k:.86;
- if(grd){
-  if(pose=='Duduk sila')for(const x of[-.1,.1]){B(b,.13,.12,.36,bot,x*1.7,.1,.14).rotation.y=-x*6;B(b,.11,.09,.3,bot,-x*.6,.05,.36).rotation.y=x*5;B(b,.13,.06,.2,0x111111,x*1.2,.03,.42)}
-  if(pose=='Duduk simpuh')for(const x of[-.1,.1]){B(b,.13,.13,.3,bot,x,.2,.14).rotation.x=.9;B(b,.11,.08,.32,bot,x,.04,-.08);B(b,.13,.05,.1,0x111111,x,.03,-.26)}
-  if(pose=='Duduk ngopi'){B(b,.13,.12,.38,bot,-.1,.1,.2);B(b,.11,.1,.3,bot,-.1,.05,.42);B(b,.13,.06,.2,0x111111,-.1,.03,.55);B(b,.13,.12,.36,bot,.1,.3,.16).rotation.x=-.25;B(b,.11,.09,.28,bot,.1,.27,.36).rotation.x=-.9;B(b,.13,.06,.2,0x111111,.1,.22,.44)}
- }
- for(const x of(grd?[]:[-.1,.1])){
-  if(sit){B(b,.13,.13,.42,bot,x,h,.18);B(b,.11,h-.05,.11,head=='rambut'&&k<1?skin:bot,x,h/2,.36)}
-  else B(b,.13,h,.13,k<1&&!skirt?skin:bot,x,h/2,0);
-  B(b,.13,.07,.22,0x111111,x,.035,sit?.41:.04)}
- if(k<1&&!skirt&&!sit&&!grd)B(b,.36,.3,.18,bot,0,h-.12,0);
- if(skirt){if(sit||grd){B(b,.4,.17,.46,bot,0,h,.17);C(b,.17,.2,h*.75,bot,0,h*.55,.34)}else C(b,.17,.28,h*(k<.8?.55:.85),bot,0,h-h*(k<.8?.55:.85)/2,0)}
- const upIdx=b.children.length;
- C(b,.2,.16,.56,top,0,h+.28,0).scale.z=.65;
- if(type=='Bapak'||type=='Ibu')B(b,.03,.5,.02,0xe3c27a,0,h+.28,.13);
- for(const s of[-1,1]){const t=new T.Group();b.add(t);t.position.set(s*.23,h+.52,0);const kn=s>0?'kanan':'kiri';
-  t.rotation.set(-o['d'+kn]*rad,0,s*(.13+o[kn]*rad));
-  C(t,.055,.05,.32,top,0,-.15,0);C(t,.042,.035,.28,skin,0,-.44,0);S(t,.045,skin,0,-.6,0)}
- const hd=new T.Group();b.add(hd);hd.position.y=h+.62;hd.rotation.set(o.tunduk*rad,o.toleh*rad,0,'YXZ');
+ const r={j:{},cur:{},tgt:{},k,b};g.rig=r;const J=(key,n,p)=>{r.j[key]=[n,p]};
+ const pel=new T.Group();b.add(pel);J('pel',pel,'py');
+ const sp=new T.Group();pel.add(sp);J('sp',sp,'x');
+ if(skirt)C(pel,.17,.28,.73,bot,0,-.365,0);else B(pel,.36,.22,.18,bot,0,-.06,0);
+ for(const s of[-1,1]){const n=s<0?'Ki':'Ka';
+  const hip=new T.Group();hip.position.set(s*.13,0,0);pel.add(hip);J('h'+n,hip,'x');J('hz'+n,hip,'z');
+  C(hip,.065,.06,.42,bot,0,-.21,0);
+  const kn=new T.Group();kn.position.set(0,-.42,0);hip.add(kn);J('l'+n,kn,'x');
+  C(kn,.055,.05,.42,k<1&&!skirt?skin:bot,0,-.21,0);
+  const an=new T.Group();an.position.set(0,-.42,0);kn.add(an);
+  B(an,.13,.07,.22,0x111111,0,-.035,.05)}
+ C(sp,.2,.16,.56,top,0,.28,0).scale.z=.65;
+ if(type=='Bapak'||type=='Ibu')B(sp,.03,.5,.02,0xe3c27a,0,.28,.13);
+ for(const s of[-1,1]){const n=s<0?'Ki':'Ka';
+  const sh=new T.Group();sh.position.set(s*.23,.52,0);sp.add(sh);J('bx'+n,sh,'x');J('bz'+n,sh,'z');
+  C(sh,.055,.05,.32,top,0,-.16,0);
+  const el=new T.Group();el.position.set(0,-.32,0);sh.add(el);J('s'+n,el,'x');
+  C(el,.042,.035,.28,skin,0,-.14,0);S(el,.045,skin,0,-.3,0)}
+ const nk=new T.Group();nk.position.set(0,.56,0);sp.add(nk);C(nk,.05,.055,.1,skin,0,.05,0);
+ const hd=new T.Group();hd.position.set(0,.06,0);hd.rotation.order='YXZ';nk.add(hd);J('hdx',hd,'x');J('hdy',hd,'y');
  const y=.13,hc=(head=='uban'||head=='kopyah')?0xd8d4cc:(type=='Pria dewasa'?0x4a2e1e:hair);S(hd,.14,skin,0,y,0);
  for(const x of[-.05,.05])S(hd,.016,0x111111,x,y+.01,.132);
  if(head=='hijab'){S(hd,.165,0x2f7d6d,0,y+.02,-.035);C(hd,.14,.23,.25,0x2f7d6d,0,y-.18,-.06)}
@@ -157,19 +173,20 @@ function person(g,type,o){
   if(head=='peci')C(hd,.11,.12,.11,0x0c0c10,0,y+.17,0);
   if(head=='sanggul')S(hd,.09,hair,0,y,-.18);
   if(head=='kuncir')for(const x of[-.17,.17])S(hd,.065,hair,x,y,-.03)}
-  if(k<.8)hd.scale.setScalar(1.3);
-  const jg={Bapak:0x3a2418,'Pria dewasa':0x4a2e1e,Kakek:0xd8d4cc}[type];
-  if(jg)S(hd,.13,jg,0,y-.09,.06).scale.set(1,.55,.75);
-  if(type=='Pria dewasa'||type=='Bapak'){for(const x of[-.065,.065])B(hd,.085,.065,.02,0x111111,x,y+.02,.14);B(hd,.03,.015,.015,0x111111,0,y+.02,.145)}
-  if(type=='Pria dewasa'){{const hp=new T.Mesh(new T.TorusGeometry(.17,.025,4,8,Math.PI),mat(0x1f2328));hp.position.set(0,y+.02,0);hd.add(hp)};for(const x of[-.17,.17])C(hd,.055,.055,.06,0x1f2328,x,y,0).rotation.z=Math.PI/2;C(hd,.05,.02,.2,0x4a2e1e,0,y+.1,-.18).rotation.x=-.9}
- if(pose=='Bungkuk'){const up=new T.Group();up.position.y=h;up.rotation.x=.55;b.children.slice(upIdx).forEach(c=>{b.remove(c);c.position.y-=h;up.add(c)});b.add(up)}
+ if(k<.8)hd.scale.setScalar(1.3);
+ const jg={Bapak:0x3a2418,'Pria dewasa':0x4a2e1e,Kakek:0xd8d4cc}[type];
+ if(jg)S(hd,.13,jg,0,y-.09,.06).scale.set(1,.55,.75);
+ if(type=='Pria dewasa'||type=='Bapak'){for(const x of[-.065,.065])B(hd,.085,.065,.02,0x111111,x,y+.02,.14);B(hd,.03,.015,.015,0x111111,0,y+.02,.145)}
+ if(type=='Pria dewasa'){{const hp=new T.Mesh(new T.TorusGeometry(.17,.025,4,8,Math.PI),mat(0x1f2328));hp.position.set(0,y+.02,0);hd.add(hp)};for(const x of[-.17,.17])C(hd,.055,.055,.06,0x1f2328,x,y,0).rotation.z=Math.PI/2;C(hd,.05,.02,.2,0x4a2e1e,0,y+.1,-.18).rotation.x=-.9}
  if(head=='uban'){const tk=C(b,.018,.018,.8,0x5a3a1e,.3,.4,.1);tk.rotation.z=-.08}
  b.scale.setScalar(k);
- if(pose=='Tiduran'){b.rotation.x=-Math.PI/2;b.position.set(0,.14*k,.9*k)}}
+ applyRig(g,o,false);
+}
+function rebuild(g){if(g.rig){applyRig(g,g.userData,true);draw();return}g.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}});g.clear();person(g,g.name,g.userData)}
 let sel=null,pose='Berdiri';
 const ring=M(scene,new T.RingGeometry(.93,1,40),flat(0xe3a94b));ring.rotation.x=-Math.PI/2;ring.visible=false;
 function add(name,x=0,z=0){const g=new T.Group();g.name=name;if(P[name])P[name](g);else{g.userData={pose,kiri:0,kanan:0,dkiri:0,dkanan:0,toleh:0,tunduk:0};person(g,name,g.userData)}g.position.set(x,0,z);items.add(g);pick(g)}
-function rebuild(g){g.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}});g.clear();person(g,g.name,g.userData)}
+
 const GAYA={'Santai':[0,0,0,0],'Rentang':[80,80,0,0],'Angkat tangan':[160,160,0,0],'Menunjuk':[0,0,0,90],'Tangan memohon':[0,0,65,65],'Melambai':[0,145,0,0]};
 function atur(p){const o=sel.userData,r=()=>{const d=E('div',p);d.className='row';return d};
  let w=r();['Berdiri','Bungkuk','Duduk','Duduk sila','Duduk simpuh','Duduk ngopi','Tiduran'].forEach(n=>btn(w,n,()=>{o.pose=n;rebuild(sel);draw()},o.pose==n));
@@ -302,4 +319,4 @@ bar.prepend(btn(bar,'⏏ Keluar',()=>{diAwal=true;buka('awal')}),btn(bar,'☰ Me
 ['pointerdown','pointermove','pointerup','click','input','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>kotor=3,true));
 try{const o=localStorage.getItem('yk54auto');if(o){pulih(o);last=snap();sudah=true}}catch(e){}
 buka('awal');const layar=document.getElementById('load');setTimeout(()=>{layar.style.opacity=0;setTimeout(()=>layar.remove(),600)},2800);
-(function loop(){requestAnimationFrame(loop);if(kotor>0){kotor--;R.render(scene,camera)}})();
+(function loop(){requestAnimationFrame(loop);if(rigAktif.size)stepRig();if(kotor>0){kotor--;R.render(scene,camera)}})();
