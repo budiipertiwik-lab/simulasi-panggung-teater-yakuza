@@ -196,7 +196,7 @@ const tulis=d=>{try{localStorage.setItem('yk54',JSON.stringify(d));return true}c
 function buka(hal){modal.hidden=false;kotak.innerHTML='';const judul=t=>E('h1',kotak,t),b=(t,f)=>btn(kotak,t,f);
  modal.classList.toggle('awal',diAwal);kotak.className=hal=='awal'?'utama':'';
  if(hal=='awal'){const h=E('h1',kotak,'Simulasi Panggung Teater');E('b',h,"Yakuza'54");
-  const u=sudah?b('Lanjutkan panggung',masuk):null,n=b('Buat baru',()=>buka('ukuran'));(u||n).className='pilih';b('Load panggung',()=>buka('load'));b('Setting',()=>buka('set'));b('About',()=>buka('about'));E('small',kotak,'Beta test')}
+  const u=sudah?b('Lanjutkan panggung',masuk):null,n=b('Buat baru',()=>buka('ukuran'));(u||n).className='pilih';b('Load panggung',()=>buka('load'));b('Setting',()=>buka('set'));b('About',()=>buka('about'));E('small',kotak,'Disclaimer: Unofficial Project');E('small',kotak,'Dibuat oleh Teater Yakuza\'54, 2024')}
  if(hal=='ukuran'){judul('Pilih ukuran panggung');[4,8,12].forEach(n=>b('6 × '+n+' m',()=>{const d=JSON.parse(snap());d.d=n==4?6:n;d.dp=n==4?4:6;d.lamps=d.lamps.filter(l=>l.net);d.mics=[];d.items=[];pulih(JSON.stringify(d));masuk()}))}
  if(hal=='menu'){judul('Menu');b('Panggung baru',()=>buka('ukuran'));b('Simpan panggung',()=>buka('simpan'));b('Load panggung',()=>buka('load'));b('Setting',()=>buka('set'));b('About',()=>buka('about'))}
  if(hal=='simpan'){judul('Simpan panggung');const i=E('input',kotak);i.type='text';i.placeholder='Nama adegan';const info=E('div',kotak);b('Simpan',()=>{const d=simpanan(),n=i.value.trim()||'Adegan '+(Object.keys(d).length+1);d[n]=snap();info.textContent=tulis(d)?'Tersimpan: '+n:'Gagal menyimpan. Browser ini menolak penyimpanan.'})}
