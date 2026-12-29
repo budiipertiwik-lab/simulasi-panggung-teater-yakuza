@@ -217,13 +217,14 @@ let az=0,el=20,dist=12;
 function cam(){const a=az*Math.PI/180,e=Math.min(el,89.5)*Math.PI/180,d=(dist+1.6+(W-6)*.9)*Math.max(1,1.25/camera.aspect),cz=2-D/2;camera.position.set(d*Math.cos(e)*Math.sin(a),1.4+d*Math.sin(e),cz+d*Math.cos(e)*Math.cos(a));camera.lookAt(0,1.4,cz);kotor=3}
 [['Depan',0,14],['Kiri',-90,20],['Kanan',90,20],['Atas',0,90]].forEach(v=>btn(document.getElementById('cam'),v[0],()=>{az=v[1];el=v[2];cam()}));
 [['+',-1],['−',1]].forEach(z=>btn(document.getElementById('cam'),z[0],()=>{dist=Math.max(5,Math.min(20,dist+z[1]));cam()}));
+const ptrs=new Map();let pinch=0;const jarak=()=>{const v=[...ptrs.values()];return v.length<2?0:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)};
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0),cv=R.domElement;let drag=null;
 function cast(e){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera)}
-cv.onpointerdown=e=>{cast(e);cv.setPointerCapture(e.pointerId);let o=ray.intersectObjects(items.children,true)[0];drag={x:e.clientX,y:e.clientY};
+cv.onpointerdown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);if(ptrs.size>1){drag=null;pinch=jarak();return}cast(e);let o=ray.intersectObjects(items.children,true)[0];drag={x:e.clientX,y:e.clientY};
  if(o){o=o.object;while(o.parent!=items)o=o.parent;tab=2;pick(o);const p=ray.ray.intersectPlane(floor,new T.Vector3());if(p){drag.o=o;drag.off=o.position.clone().sub(p)}}else pick(null)};
-cv.onpointermove=e=>{if(!drag)return;if(drag.o){cast(e);const p=ray.ray.intersectPlane(floor,new T.Vector3());if(!p)return;p.add(drag.off);drag.o.position.set(Math.max(.1-W/2,Math.min(W/2-.1,p.x)),0,Math.max(2.1-D,Math.min(1.9,p.z)));ring.position.set(drag.o.position.x,.02,drag.o.position.z)}
+cv.onpointermove=e=>{const pp=ptrs.get(e.pointerId);if(pp){pp.x=e.clientX;pp.y=e.clientY}if(ptrs.size>1){const d=jarak();if(pinch>0&&d>0){dist=Math.max(5,Math.min(20,dist*pinch/d));cam()}pinch=d;return}if(!drag)return;if(drag.o){cast(e);const p=ray.ray.intersectPlane(floor,new T.Vector3());if(!p)return;p.add(drag.off);drag.o.position.set(Math.max(.1-W/2,Math.min(W/2-.1,p.x)),0,Math.max(2.1-D,Math.min(1.9,p.z)));ring.position.set(drag.o.position.x,.02,drag.o.position.z)}
  else{az=Math.max(-90,Math.min(90,az-(e.clientX-drag.x)*.35));el=Math.max(0,Math.min(90,el+(e.clientY-drag.y)*.35));drag.x=e.clientX;drag.y=e.clientY;cam()}};
-cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onpointerup=cv.onpointercancel=e=>{ptrs.delete(e.pointerId);drag=null;pinch=ptrs.size>1?jarak():0};
 cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(5,Math.min(20,dist+e.deltaY*.01));cam()},{passive:false});
 new ResizeObserver(()=>{const w=V.clientWidth,h=V.clientHeight;R.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();cam()}).observe(V);
 
