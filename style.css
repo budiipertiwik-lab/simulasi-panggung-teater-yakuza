@@ -42,7 +42,7 @@ body.penuh aside{display:none}body.penuh #view{height:100%;flex:1}
 .utama button{background:none;border:1px solid transparent;color:#fff8e3;font:700 18px Georgia,serif;font-variant:small-caps;letter-spacing:.08em;padding:8px;text-shadow:0 1px 3px #000,0 0 12px #000}
 .utama button:hover,.utama button:focus-visible,.utama button.pilih{outline:0;background:linear-gradient(90deg,transparent,#111c1fe0 20% 80%,transparent);border-image:linear-gradient(90deg,transparent,#e9d49a,transparent) 1}
 .utama button.pilih:before{content:'◆  '}.utama button.pilih:after{content:'  ◆'}
-.utama small{margin-top:10px;font-size:11px;opacity:.85;text-shadow:0 1px 3px #000}
+.utama small{display:block;margin:6px 0 0;white-space:nowrap;font:400 min(11px,2.3vw) Georgia,'Times New Roman',serif;font-variant:small-caps;letter-spacing:.06em;color:#f4ecd4;opacity:.85;text-shadow:0 1px 3px #000}
 @media(max-height:520px){.utama h1 b{font-size:32px}.utama button{min-height:32px;padding:3px;font-size:15px}.utama h1:after,.utama small{display:none}}
 .tautan{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .tautan a{color:#f7e7b4;padding:8px;overflow-wrap:anywhere}
