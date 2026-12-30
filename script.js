@@ -1,3 +1,14 @@
+(function(){const layar=document.getElementById('load');if(!layar)return;
+layar.classList.add('intro');
+layar.innerHTML='<div class="fokus"></div><div class="topeng-wrap"><div class="topeng"><div class="topeng-dasar"></div><div class="topeng-air"><div class="air"></div></div></div></div>';
+const wrap=layar.querySelector('.topeng-wrap');
+const air=layar.querySelector('.air');
+const T=3200,t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let hentak=false;const frame=now=>{const u=Math.min(1,(now-t0)/T);air.style.setProperty('--lvl',(ease(u)*100).toFixed(2)+'%');if(u<1)requestAnimationFrame(frame);else if(!hentak){hentak=true;wrap.classList.add('hentak')}};
+requestAnimationFrame(frame);
+setTimeout(()=>{layar.style.opacity=0},3200);
+setTimeout(()=>layar.remove(),3800);
+})();
 
 const T=THREE,V=document.getElementById('view'),scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.1,60),hp=matchMedia('(pointer:coarse)').matches,R=new T.WebGLRenderer({antialias:!hp});
 let hd=!hp;var kotor=3;
@@ -318,5 +329,5 @@ const bar=document.getElementById('cam');
 bar.prepend(btn(bar,'⏏ Keluar',()=>{diAwal=true;buka('awal')}),btn(bar,'☰ Menu',()=>buka('menu')),btn(bar,'↶ Undo',undo),btn(bar,'Layar penuh',()=>document.body.classList.toggle('penuh')));
 ['pointerdown','pointermove','pointerup','click','input','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>kotor=3,true));
 try{const o=localStorage.getItem('yk54auto');if(o){pulih(o);last=snap();sudah=true}}catch(e){}
-buka('awal');const layar=document.getElementById('load');setTimeout(()=>{layar.style.opacity=0;setTimeout(()=>layar.remove(),600)},2800);
+buka('awal');
 (function loop(){requestAnimationFrame(loop);if(rigAktif.size)stepRig();if(kotor>0){kotor--;R.render(scene,camera)}})();
