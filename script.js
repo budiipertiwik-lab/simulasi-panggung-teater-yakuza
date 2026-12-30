@@ -294,7 +294,7 @@ const modal=document.getElementById('modal'),kotak=document.getElementById('kota
 const simpanan=()=>bacaJSON('yk54',{});
 const tulis=d=>{try{localStorage.setItem('yk54',JSON.stringify(d));return true}catch(e){return false}};
 function buka(hal){modal.hidden=false;kotak.innerHTML='';const judul=t=>E('h1',kotak,t),b=(t,f)=>btn(kotak,t,f);
- modal.classList.toggle('awal',diAwal);kotak.className=(hal=='awal'||hal=='ukuran')?'utama':'';
+ modal.classList.toggle('awal',diAwal);kotak.className=(hal=='awal'||hal=='ukuran'||hal=='set'||hal=='menu')?'utama':'';
  if(hal=='awal'){const h=E('h1',kotak,'Simulasi Panggung Teater');E('b',h,"Yakuza'54");
   const u=sudah?b('Lanjutkan panggung',masuk):null,n=b('Buat baru',()=>buka('ukuran'));(u||n).className='pilih';b('Load panggung',()=>buka('load'));b('Setting',()=>buka('set'));b('About',()=>buka('about'));E('small',kotak,'Disclaimer: Simulasi ini dibuat untuk latihan perlampuan di panggung Teater.');E('small',kotak,'Dibuat oleh Seorang Member Mbok Pon, 2026')}
  if(hal=='panduan'){judul('Ikuti panduan?');E('p',kotak,'Panduan akan muncul di atas panggung. Setiap langkah menyorot tombol yang harus ditekan dan lanjut otomatis setelah dikerjakan. Anda bisa melewatinya kapan saja.');b('Ikuti panduan',()=>{panduAktif=true;buka('ukuran')});b('Skip',()=>buka('ukuran'))}
@@ -341,7 +341,7 @@ function panduMaju(){panduStep++;if(panduStep>=PANDU.length)return panduTutup();
 function panduTutup(){clearInterval(panduTimer);panduTimer=null;panduStep=-1;document.getElementById('pandu')?.remove();document.querySelectorAll('.sorot-pandu').forEach(e=>e.classList.remove('sorot-pandu'))}
 function mulaiPandu(){panduTutup();panduStep=0;panduTampil();panduTimer=setInterval(()=>{const s=PANDU[panduStep];if(!s)return;if(s.ok&&s.ok()){panduMaju();return}panduSorot()},300)}
 const bar=document.getElementById('cam');
-bar.prepend(btn(bar,'⏏ Keluar',()=>{diAwal=true;buka('awal')}),btn(bar,'☰ Menu',()=>buka('menu')),btn(bar,'↶ Undo',undo),btn(bar,'Layar penuh',()=>document.body.classList.toggle('penuh')));
+bar.prepend(btn(bar,'⏏ Keluar',tanyaSimpan),btn(bar,'☰ Menu',()=>buka('menu')),btn(bar,'↶ Undo',undo),btn(bar,'Layar penuh',()=>document.body.classList.toggle('penuh')));
 ['pointerdown','pointermove','pointerup','click','input','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>kotor=3,true));
 try{const o=localStorage.getItem('yk54auto');if(o){pulih(o);last=snap();sudah=true}}catch(e){}
 if(sesiLama&&sudah)masuk();else buka('awal');
@@ -362,3 +362,12 @@ function posNaik(){if(!naikEl)buatNaik();if(!sel){naikEl.style.display='none';re
  const r=cv.getBoundingClientRect(),vr=document.getElementById('view').getBoundingClientRect();
  naikEl.style.display='flex';naikEl.style.left=((v.x+1)/2*r.width+(r.left-vr.left))+'px';naikEl.style.top=((-v.y+1)/2*r.height+(r.top-vr.top))+'px'}
 (function naikLoop(){posNaik();requestAnimationFrame(naikLoop)})();
+
+// Popup konfirmasi saat keluar dari panggung
+function tanyaSimpan(){if(document.getElementById('tanya'))return;
+ const t=document.createElement('div');t.id='tanya';
+ t.innerHTML='<div class="tanya-kotak"><p class="tanya-judul">Simpan setup Panggung ?</p><div class="tanya-row"><button type="button" data-y>Ya</button><button type="button" data-t>Tidak</button></div></div>';
+ document.body.appendChild(t);
+ const keluar=()=>{t.remove();diAwal=true;buka('awal')};
+ t.querySelector('[data-y]').onclick=()=>{const d=simpanan();d['Adegan '+(Object.keys(d).length+1)]=snap();tulis(d);keluar()};
+ t.querySelector('[data-t]').onclick=keluar}
