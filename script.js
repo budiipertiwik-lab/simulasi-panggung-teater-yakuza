@@ -13,7 +13,7 @@ setTimeout(()=>{layar.style.opacity=0},3200);
 setTimeout(()=>layar.remove(),3800);
 })();
 
-const T=THREE,V=document.getElementById('view'),scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.1,60),hp=matchMedia('(pointer:coarse)').matches,R=new T.WebGLRenderer({antialias:!hp});
+const T=THREE,V=document.getElementById('view'),scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.05,140),hp=matchMedia('(pointer:coarse)').matches,R=new T.WebGLRenderer({antialias:!hp});
 let hd=!hp;var kotor=3;
 R.setPixelRatio(Math.min(devicePixelRatio,hd?1.5:1.25));R.shadowMap.enabled=true;V.appendChild(R.domElement);
 // Tekstur prosedural (noise, roughness, bump) dibuat di browser, tanpa file gambar
@@ -23,6 +23,11 @@ const vnoise=(x,y,p,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi
 const fbm=(u,v,p,s)=>{let t=0,a=.5,f=p;for(let k=0;k<4;k++){t+=a*vnoise(u*f,v*f,f,s+k);a*=.5;f*=2}return t/.9375};
 const tekstur=fn=>{const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=Math.max(0,Math.min(1,fn(i/n,j/n)))*255,o=(j*n+i)*4;im.data[o]=im.data[o+1]=im.data[o+2]=v;im.data[o+3]=255}x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 let _tx=null;const TX=()=>_tx||(_tx={rough:tekstur((u,v)=>.5+.5*fbm(u,v,4,1)),bump:tekstur((u,v)=>fbm(u,v,8,5)),kayu:tekstur((u,v)=>.5+.5*Math.sin(2*Math.PI*(v*8+2.5*fbm(u,v,4,9))))});
+const KAR=c=>new T.MeshStandardMaterial({color:c,roughness:.9,metalness:0,emissive:c,emissiveIntensity:.22,flatShading:true});
+const mkKar=(geo,c,p,x,y,z)=>{const m=new T.Mesh(geo,KAR(c));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m};
+const cB=(p,w,h,d,c,x,y,z)=>mkKar(new T.BoxGeometry(w,h,d),c,p,x,y,z);
+const cC=(p,a,b,h,c,x,y,z)=>mkKar(new T.CylinderGeometry(a,b,h,6),c,p,x,y,z);
+const cS=(p,r,c,x,y,z)=>mkKar(new T.SphereGeometry(r,8,6),c,p,x,y,z);
 const mat=c=>c.isMaterial?c:new T.MeshStandardMaterial({color:c,roughness:1,flatShading:true,roughnessMap:TX().rough,bumpMap:TX().bump,bumpScale:.015});
 let _kayu=null;const kayuMat=()=>_kayu||(_kayu=new T.MeshStandardMaterial({color:0x4a3424,roughness:1,roughnessMap:TX().rough,bumpMap:TX().kayu,bumpScale:.025}));
 function M(p,g,c,x=0,y=0,z=0){const m=new T.Mesh(g,c.isMaterial?c:mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
@@ -142,7 +147,7 @@ const P={
 'Rumah bambu':g=>{const m=new T.Mesh(new T.PlaneGeometry(3.2,2.56),new T.MeshBasicMaterial({map:bambuTex(),transparent:true,alphaTest:.5}));m.position.y=1.28;g.add(m)},
 'Pohon 2 m':g=>{C(g,.07,.12,1.2,0x5a3a22,0,.6,0);[[0,1.55,0,.45],[-.28,1.35,.05,.3],[.3,1.42,-.05,.3],[.05,1.73,.05,.27]].forEach(a=>S(g,a[3],0x2f6b35,a[0],a[1],a[2]))}};
 // jenis: skala, baju, bawahan, rok, kepala
-const A={'Bapak':[1,0x8a5a2b,0x23232b,0,'peci'],'Ibu':[.95,0x8e2f55,0x5b3a1e,1,'hijab'],'Pria dewasa':[1,0x4fa34f,0x262b36,0,'rambut'],'Wanita dewasa':[.95,0xd9d2c3,0x2f4858,1,'sanggul'],'Anak laki':[.66,0xe0a82e,0x28447a,0,'rambut'],'Anak perempuan':[.64,0xd1495b,0xd1495b,1,'kuncir'],'Nenek':[.9,0x7a4a6b,0x6b3d5e,1,'uban'],'Kakek':[.92,0x5a6b4a,0x3a4a3a,0,'kopyah']};
+const A={'Bapak':[1,0x8a5a2b,0x23232b,0,'peci'],'Ibu':[.95,0x8e2f55,0x5b3a1e,1,'hijab'],'Pria dewasa':[1,0x4fa34f,0x262b36,0,'rambut'],'Wanita dewasa':[.95,0xd9d2c3,0x2f4858,1,'sanggul'],'Anak laki':[.66,0xe0a82e,0x28447a,0,'rambut'],'Anak perempuan':[.64,0xd1495b,0xd1495b,1,'kuncir'],'Nenek':[.9,0x7a4a6b,0x6b3d5e,1,'uban'],'Kakek':[.92,0x5a6b4a,0x3a4a3a,0,'kopyah'],'Pak RT':[1,0x8a6a3c,0x2a3550,1,'peci']};
 // Rigging: sendi bertingkat (pinggul > tulang belakang > leher > kepala, bahu > siku, pinggul > lutut > kaki)
 const rigAktif=new Set();
 const setJ=(r,key,v)=>{const [n,p]=r.j[key];if(p=='py')n.position.y=v;else n.rotation[p]=v};
@@ -159,43 +164,62 @@ function applyRig(g,o,anim){const r=g.rig,k=r.k,pose=o.pose,rad=Math.PI/180,sit=
  if(anim){r.tgt=t;rigAktif.add(r);kotor=3}
  else{for(const key in t){r.cur[key]=t[key];setJ(r,key,t[key])}r.tgt=t}
 }
+// Karakter gaya avatar 3D halus (shading halus, bentuk membulat, mata besar)
+const SKC={};const SK=c=>SKC[c]||(SKC[c]=new T.MeshStandardMaterial({color:c,roughness:.5,metalness:0,emissive:c,emissiveIntensity:.1}));
+const pm=(geo,c,p,x,y,z)=>{const m=new T.Mesh(geo,SK(c));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m};
+const ell=(p,r,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=pm(new T.SphereGeometry(r,24,16),c,p,x,y,z);m.scale.set(sx,sy,sz);return m};
+const cyl=(p,rt,rb,h,c,x,y,z)=>pm(new T.CylinderGeometry(rt,rb,h,20),c,p,x,y,z);
 function person(g,type,o){
- const [k,top,bot,skirt,head]=A[type],skin=0xe0a078,hair=0x17100d,b=new T.Group();g.add(b);
+ const [k,top,bot,skirt,head]=A[type],skin=0xf0b48a,hair=0x2a1a10,b=new T.Group();g.add(b);
  const r={j:{},cur:{},tgt:{},k,b};g.rig=r;const J=(key,n,p)=>{r.j[key]=[n,p]};
+ const hc=(head=='uban'||head=='kopyah')?0xdcd8d0:(type=='Pak RT'?0x9a9a9a:(type=='Pria dewasa'?0x5a3a22:hair));
+ const shoe=type=='Pak RT'?0x6b4424:0x2a2a30;
  const pel=new T.Group();b.add(pel);J('pel',pel,'py');
  const sp=new T.Group();pel.add(sp);J('sp',sp,'x');
- if(skirt)C(pel,.17,.28,.73,bot,0,-.365,0);else B(pel,.36,.22,.18,bot,0,-.06,0);
+ if(skirt)cyl(pel,.2,.34,.7,bot,0,-.36,0);else ell(pel,.17,bot,0,-.04,0,1.05,.7,.8);
  for(const s of[-1,1]){const n=s<0?'Ki':'Ka';
   const hip=new T.Group();hip.position.set(s*.13,0,0);pel.add(hip);J('h'+n,hip,'x');J('hz'+n,hip,'z');
-  C(hip,.065,.06,.42,bot,0,-.21,0);
+  ell(hip,.075,bot,0,0,0);cyl(hip,.075,.06,.42,bot,0,-.21,0);
   const kn=new T.Group();kn.position.set(0,-.42,0);hip.add(kn);J('l'+n,kn,'x');
-  C(kn,.055,.05,.42,k<1&&!skirt?skin:bot,0,-.21,0);
+  ell(kn,.06,k<1&&!skirt?skin:bot,0,0,0);cyl(kn,.06,.05,.42,k<1&&!skirt?skin:bot,0,-.21,0);
   const an=new T.Group();an.position.set(0,-.42,0);kn.add(an);
-  B(an,.13,.07,.22,0x111111,0,-.035,.05)}
- C(sp,.2,.16,.56,top,0,.28,0).scale.z=.65;
- if(type=='Bapak'||type=='Ibu')B(sp,.03,.5,.02,0xe3c27a,0,.28,.13);
+  ell(an,.07,shoe,0,-.03,.05,1,.55,1.7)}
+ ell(sp,.2,top,0,.27,0,1.05,1.15,.72);ell(sp,.17,top,0,.1,0,1,.7,.7);
+ if(type=='Bapak'||type=='Ibu')cyl(sp,.012,.012,.42,0xe3c27a,0,.28,.14);
  for(const s of[-1,1]){const n=s<0?'Ki':'Ka';
-  const sh=new T.Group();sh.position.set(s*.23,.52,0);sp.add(sh);J('bx'+n,sh,'x');J('bz'+n,sh,'z');
-  C(sh,.055,.05,.32,top,0,-.16,0);
+  const sh=new T.Group();sh.position.set(s*.23,.5,0);sp.add(sh);J('bx'+n,sh,'x');J('bz'+n,sh,'z');
+  ell(sh,.065,top,0,0,0);cyl(sh,.06,.05,.32,top,0,-.16,0);
   const el=new T.Group();el.position.set(0,-.32,0);sh.add(el);J('s'+n,el,'x');
-  C(el,.042,.035,.28,skin,0,-.14,0);S(el,.045,skin,0,-.3,0)}
- const nk=new T.Group();nk.position.set(0,.56,0);sp.add(nk);C(nk,.05,.055,.1,skin,0,.05,0);
- const hd=new T.Group();hd.position.set(0,.06,0);hd.rotation.order='YXZ';nk.add(hd);J('hdx',hd,'x');J('hdy',hd,'y');
- const y=.13,hc=(head=='uban'||head=='kopyah')?0xd8d4cc:(type=='Pria dewasa'?0x4a2e1e:hair);S(hd,.14,skin,0,y,0);
- for(const x of[-.05,.05])S(hd,.016,0x111111,x,y+.01,.132);
- if(head=='hijab'){S(hd,.165,0x2f7d6d,0,y+.02,-.035);C(hd,.14,.23,.25,0x2f7d6d,0,y-.18,-.06)}
- else{S(hd,.145,hc,0,y+.035,-.025);
-  if(head=='uban')S(hd,.06,hc,0,y+.02,-.16);
-  if(head=='kopyah')C(hd,.125,.13,.06,0x1a1a22,0,y+.14,0);
-  if(head=='peci')C(hd,.11,.12,.11,0x0c0c10,0,y+.17,0);
-  if(head=='sanggul')S(hd,.09,hair,0,y,-.18);
-  if(head=='kuncir')for(const x of[-.17,.17])S(hd,.065,hair,x,y,-.03)}
+  ell(el,.05,skin,0,0,0);cyl(el,.05,.04,.28,skin,0,-.14,0);ell(el,.06,skin,0,-.31,.01,.85,1.15,.6)}
+ const nk=new T.Group();nk.position.set(0,.5,0);sp.add(nk);cyl(nk,.05,.055,.06,skin,0,.03,0);
+ const hd=new T.Group();hd.position.set(0,.1,0);hd.rotation.order='YXZ';nk.add(hd);J('hdx',hd,'x');J('hdy',hd,'y');
+ const y=.13;
+ ell(hd,.16,skin,0,y,0,1,1.1,1.02);
+ ell(hd,.035,skin,-.16,y,0,.5,1,.8);ell(hd,.035,skin,.16,y,0,.5,1,.8);
+ ell(hd,.025,skin,0,y-.02,.158,.9,1.1,.9);
+ for(const s of[-1,1]){const x=s*.058;
+  ell(hd,.05,0xffffff,x,y+.01,.12,1,1.12,.6);
+  ell(hd,.03,0x5a3a22,x,y+.01,.145,1,1,.6);
+  ell(hd,.016,0x15100c,x,y+.01,.165,1,1,.6);
+  ell(hd,.007,0xffffff,x+.01,y+.025,.172);
+  ell(hd,.04,hc,s*.065,y+.07,.12,2,.35,.6);
+  ell(hd,.035,0xf2a090,s*.105,y-.03,.12,1,.7,.5)}
+ const sm=new T.Mesh(new T.TorusGeometry(.045,.01,10,20,Math.PI),SK(0xa8534f));sm.rotation.z=Math.PI;sm.position.set(0,y-.07,.15);hd.add(sm);
+ const bM=type=='Pria dewasa'||type=='Bapak'||type=='Pak RT';
+ if(bM)for(const s of[-1,1]){const t=new T.Mesh(new T.TorusGeometry(.045,.008,10,20),SK(0x2a2a30));t.position.set(s*.06,y+.02,.16);hd.add(t)};
+ if(type=='Pak RT')ell(hd,.04,0x9a9a9a,0,y-.05,.155,2.2,.45,.6);
+ const jg={Bapak:0x3a2418,'Pria dewasa':0x4a2e1e,Kakek:0xdcd8d0}[type];
+ if(jg)ell(hd,.13,jg,0,y-.1,.03,1,.6,.8);
+ if(head=='hijab'){ell(hd,.165,0x2f7d6d,0,y,-.05,1,1.1,1)}
+ else{ell(hd,.165,hc,0,y+.04,-.03,1.02,.8,1);
+  if(head=='rambut'&&type=='Pria dewasa'){ell(hd,.05,hc,0,y+.05,-.2,.8,2.4,.8);const hp=new T.Mesh(new T.TorusGeometry(.19,.024,8,24,Math.PI),SK(0x1f2328));hp.position.set(0,y+.02,0);hd.add(hp);for(const x of[-.19,.19])cyl(hd,.06,.06,.05,0x1f2328,x,y,0).rotation.z=Math.PI/2}
+  if(head=='sanggul')ell(hd,.075,hc,0,y+.17,-.05);
+  if(head=='kuncir')for(const x of[-.16,.16])ell(hd,.05,hc,x,y-.02,-.03,.8,1.8,.8);
+  if(head=='peci')cyl(hd,.13,.13,.09,0x1c1c22,0,y+.2,0);
+  if(head=='uban')ell(hd,.07,hc,0,y+.18,-.05);
+  if(head=='kopyah')cyl(hd,.12,.13,.05,0x1a1a22,0,y+.17,0)}
  if(k<.8)hd.scale.setScalar(1.3);
- const jg={Bapak:0x3a2418,'Pria dewasa':0x4a2e1e,Kakek:0xd8d4cc}[type];
- if(jg)S(hd,.13,jg,0,y-.09,.06).scale.set(1,.55,.75);
- if(type=='Pria dewasa'||type=='Bapak'){for(const x of[-.065,.065])B(hd,.085,.065,.02,0x111111,x,y+.02,.14);B(hd,.03,.015,.015,0x111111,0,y+.02,.145)}
- if(type=='Pria dewasa'){{const hp=new T.Mesh(new T.TorusGeometry(.17,.025,4,8,Math.PI),mat(0x1f2328));hp.position.set(0,y+.02,0);hd.add(hp)};for(const x of[-.17,.17])C(hd,.055,.055,.06,0x1f2328,x,y,0).rotation.z=Math.PI/2;C(hd,.05,.02,.2,0x4a2e1e,0,y+.1,-.18).rotation.x=-.9}
- if(head=='uban'){const tk=C(b,.018,.018,.8,0x5a3a1e,.3,.4,.1);tk.rotation.z=-.08}
+ if(head=='uban'){const tk=cyl(b,.018,.018,.8,0x5a3a1e,.3,.4,.1);tk.rotation.z=-.08}
  b.scale.setScalar(k);
  applyRig(g,o,false);
 }
@@ -252,20 +276,25 @@ function draw(){
   E('b',body,'Aktor (masuk dari pintu)');r=row();let door=1;Object.keys(A).forEach(n=>btn(r,n,()=>{door=items.children.length%2?1:-1;add(n,door*(W/2-.6),2.7-D)}))}}
 
 // Kamera: azimut ±90°, elevasi 0–90°
+const ZMIN=.6,ZMAX=40,DREF=12;
 let az=0,el=20,dist=12;
-function cam(){const a=az*Math.PI/180,e=Math.min(el,89.5)*Math.PI/180,d=(dist+1.6+(W-6)*.9)*Math.max(1,1.25/camera.aspect),cz=2-D/2;camera.position.set(d*Math.cos(e)*Math.sin(a),1.4+d*Math.sin(e),cz+d*Math.cos(e)*Math.cos(a));camera.lookAt(0,1.4,cz);kotor=3}
+const zoomPct=()=>Math.min(2000,Math.round(dist>=DREF?100*(ZMAX-dist)/(ZMAX-DREF):100*DREF/dist));
+function cam(){const a=az*Math.PI/180,e=Math.min(el,89.5)*Math.PI/180,d=dist*(1+(1.6+(W-6)*.9)/DREF)*Math.max(1,1.25/camera.aspect),cz=2-D/2;camera.position.set(d*Math.cos(e)*Math.sin(a),1.4+d*Math.sin(e),cz+d*Math.cos(e)*Math.cos(a));camera.lookAt(0,1.4,cz);kotor=3;camLabel()}
+function camLabel(){const z=document.getElementById('zoomLbl');if(z)z.textContent='Zoom '+zoomPct()+'%'}
 [['Depan',0,14],['Kiri',-90,20],['Kanan',90,20],['Atas',0,90]].forEach(v=>btn(document.getElementById('cam'),v[0],()=>{az=v[1];el=v[2];cam()}));
-[['+',-1],['−',1]].forEach(z=>btn(document.getElementById('cam'),z[0],()=>{dist=Math.max(5,Math.min(20,dist+z[1]));cam()}));
+[['+',.8],['−',1.25]].forEach(z=>btn(document.getElementById('cam'),z[0],()=>{dist=Math.max(ZMIN,Math.min(ZMAX,dist*z[1]));cam()}));
+const zoomLbl=document.createElement('span');zoomLbl.id='zoomLbl';document.getElementById('cam').appendChild(zoomLbl);
 const ptrs=new Map();let pinch=0;const jarak=()=>{const v=[...ptrs.values()];return v.length<2?0:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)};
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0),cv=R.domElement;let drag=null;
 function cast(e){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera)}
 cv.onpointerdown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);if(ptrs.size>1){drag=null;pinch=jarak();return}cast(e);
- if(sel&&ring.visible){const pf=ray.ray.intersectPlane(floor,new T.Vector3());if(pf&&!ray.intersectObjects(items.children,true).length){const dx=pf.x-sel.position.x,dz=pf.z-sel.position.z,dd=Math.hypot(dx,dz),rr=radiusObj(sel)+.05;if(dd>rr&&dd<rr+.45){drag={x:e.clientX,y:e.clientY,rot:1,ang:Math.atan2(dz,dx)};return}}}let o=ray.intersectObjects(items.children,true)[0];drag={x:e.clientX,y:e.clientY};
+ if(sel&&ring.visible){const pf=ray.ray.intersectPlane(floor,new T.Vector3());if(pf&&!ray.intersectObjects(items.children,true).length){const dx=pf.x-sel.position.x,dz=pf.z-sel.position.z,dd=Math.hypot(dx,dz),rr=radiusObj(sel)+.05;if(dd>rr&&dd<rr+.45){drag={x:e.clientX,y:e.clientY,rot:1,ang:Math.atan2(dz,dx)};return}}}let o=ray.intersectObjects(items.children,true)[0];
+ if(!o){const pq=ray.ray.intersectPlane(floor,new T.Vector3());if(pq){let best=null,bd=1e9;items.children.forEach(g=>{const dd=Math.hypot(g.position.x-pq.x,g.position.z-pq.z)-radiusObj(g);if(dd<.3&&dd<bd){bd=dd;best=g}});if(best)o={object:best}}}drag={x:e.clientX,y:e.clientY};
  if(o){o=o.object;while(o.parent!=items)o=o.parent;tab=2;pick(o);const p=ray.ray.intersectPlane(floor,new T.Vector3());if(p){drag.o=o;drag.off=o.position.clone().sub(p)}}else pick(null)};
-cv.onpointermove=e=>{const pp=ptrs.get(e.pointerId);if(pp){pp.x=e.clientX;pp.y=e.clientY}if(ptrs.size>1){const d=jarak();if(pinch>0&&d>0){dist=Math.max(5,Math.min(20,dist*pinch/d));cam()}pinch=d;return}if(!drag)return;if(drag.rot){cast(e);const pf=ray.ray.intersectPlane(floor,new T.Vector3());if(pf&&sel){const ang=Math.atan2(pf.z-sel.position.z,pf.x-sel.position.x);let dl=ang-drag.ang;if(dl>Math.PI)dl-=2*Math.PI;if(dl<-Math.PI)dl+=2*Math.PI;sel.rotation.y-=dl;drag.ang=ang;kotor=3}return}if(drag.o){cast(e);const p=ray.ray.intersectPlane(floor,new T.Vector3());if(!p)return;p.add(drag.off);drag.o.position.x=Math.max(.1-W/2,Math.min(W/2-.1,p.x));drag.o.position.z=Math.max(2.1-D,Math.min(1.9,p.z));ring.position.set(drag.o.position.x,.02,drag.o.position.z)}
+cv.onpointermove=e=>{const pp=ptrs.get(e.pointerId);if(pp){pp.x=e.clientX;pp.y=e.clientY}if(ptrs.size>1){const d=jarak();if(pinch>0&&d>0){dist=Math.max(ZMIN,Math.min(ZMAX,dist*pinch/d));cam()}pinch=d;return}if(!drag)return;if(drag.rot){cast(e);const pf=ray.ray.intersectPlane(floor,new T.Vector3());if(pf&&sel){const ang=Math.atan2(pf.z-sel.position.z,pf.x-sel.position.x);let dl=ang-drag.ang;if(dl>Math.PI)dl-=2*Math.PI;if(dl<-Math.PI)dl+=2*Math.PI;sel.rotation.y-=dl;drag.ang=ang;kotor=3}return}if(drag.o){cast(e);const p=ray.ray.intersectPlane(floor,new T.Vector3());if(!p)return;p.add(drag.off);drag.o.position.x=Math.max(.1-W/2,Math.min(W/2-.1,p.x));drag.o.position.z=Math.max(2.1-D,Math.min(1.9,p.z));ring.position.set(drag.o.position.x,.02,drag.o.position.z)}
  else{az=Math.max(-90,Math.min(90,az-(e.clientX-drag.x)*.35));el=Math.max(0,Math.min(90,el+(e.clientY-drag.y)*.35));drag.x=e.clientX;drag.y=e.clientY;cam()}};
 cv.onpointerup=cv.onpointercancel=e=>{ptrs.delete(e.pointerId);drag=null;pinch=ptrs.size>1?jarak():0};
-cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(5,Math.min(20,dist+e.deltaY*.01));cam()},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(ZMIN,Math.min(ZMAX,dist*(1+e.deltaY*.0015)));cam()},{passive:false});
 new ResizeObserver(()=>{const w=V.clientWidth,h=V.clientHeight;R.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();cam()}).observe(V);
 
 // Adegan awal
