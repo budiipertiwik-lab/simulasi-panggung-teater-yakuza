@@ -96,3 +96,19 @@ aside .row{gap:6px}
 @keyframes fokusMasuk{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}30%{opacity:1}100%{opacity:.9;transform:translate(-50%,-50%) scale(1.05)}}
 @keyframes goyang{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(-1px,1px,0)}50%{transform:translate3d(1px,-1px,0)}75%{transform:translate3d(-1px,0,0)}100%{transform:translate3d(0,0,0)}}
 @keyframes hentak{0%{transform:translate3d(0,0,0)}15%{transform:translate3d(-7px,4px,0)}30%{transform:translate3d(6px,-3px,0)}45%{transform:translate3d(-4px,2px,0)}60%{transform:translate3d(3px,-1px,0)}80%{transform:translate3d(-1px,1px,0)}100%{transform:translate3d(0,0,0)}}
+/* Layar pilih ukuran: gaya main menu */
+#modal.awal #kotak.utama > h1:first-child:not(:has(b)){font-size:22px;letter-spacing:.1em;margin-bottom:4px}
+#modal.awal #kotak.utama > h1:first-child:not(:has(b)):after{margin-bottom:14px}
+#modal.awal #kotak.utama button{width:100%;border:1px solid #d9c38a55;background:linear-gradient(180deg,rgba(27,42,49,.85),rgba(16,26,31,.9));font-size:18px;padding:10px}
+#modal.awal #kotak.utama button:hover,#modal.awal #kotak.utama button:focus-visible{background:linear-gradient(90deg,transparent,#111c1fe0 20% 80%,transparent);border-color:#e9d49a}
+/* Jarak tombol layar pilih ukuran */
+#modal.awal #kotak.utama:not(:has(h1 b)){gap:14px;max-width:min(440px,100%)}
+#modal.awal #kotak.utama:not(:has(h1 b)) button{min-height:50px;padding:12px 10px;margin:0}
+/* Jarak tombol main menu */
+#modal.awal #kotak.utama:has(h1 b){gap:10px}
+#modal.awal #kotak.utama:has(h1 b) button{min-height:46px;padding:10px 8px;margin:0}
+
+/* Tombol naik/turun di samping benda: lingkaran emas, satu kolom */
+#naik{position:absolute;display:none;flex-direction:column;gap:8px;z-index:6;transform:translate(0,-50%);pointer-events:auto}
+#naik button{width:40px;height:40px;padding:0;border-radius:50%;border:2px solid #e3a94b;background:radial-gradient(circle,#2a2014 0%,#0d0a06 100%);color:#f7e7b4;font-size:15px;line-height:1;box-shadow:0 0 12px #e3a94b88,inset 0 0 8px #e3a94b44;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#naik button:active{background:#e3a94b;color:#0d0a06}
