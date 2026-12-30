@@ -95,7 +95,7 @@ const tplTulis=d=>{try{localStorage.setItem(TPLKEY,JSON.stringify(d));return tru
 const tplDari=()=>({amb:amb.intensity,lamps:lamps.map(l=>({net:!!l.net,rail:l.rail,xf:l.x/W,color:l.color,k:l.k,lm:l.lm,beam:l.beam}))});
 function pasangTemplate(t){[...lamps].forEach(delLamp);amb.intensity=t.amb;t.lamps.forEach(d=>{const l=addLamp(d.net);Object.assign(l,{rail:d.rail,x:d.xf*W,color:d.color,k:d.k,lm:d.lm,beam:d.beam,tilt:0,on:true});upd(l)});lamps.forEach(upd);draw()}
 function delLamp(l){scene.remove(l.s,l.s.target,l.g,l.cone);l.s.dispose();if(l.s.shadow.map)l.s.shadow.map.dispose();lamps.splice(lamps.indexOf(l),1);lamps.forEach(upd)}
-let beams=true,showMic=true;
+let beams=false,showMic=true;
 const L={r:0,x:0,c:'#ff2a2a'};
 
 // Mic condenser
