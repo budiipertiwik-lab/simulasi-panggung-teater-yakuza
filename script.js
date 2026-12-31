@@ -90,7 +90,7 @@ function kelvin(k){return new T.Color(0xffc23d).lerp(new T.Color(0xffffff),(k-25
 function addLamp(n){
  const l={rail:n?1:L.r,x:n?0:L.x,color:n?'#ffffff':L.c,lm:n?800:1200,tilt:0,beam:n?45:28,k:5000,on:true,net:n};
  const s=l.s=new T.SpotLight(0xffffff,1,10,.5,.5,1);s.castShadow=true;s.shadow.mapSize.set(512,512);s.shadow.bias=-.002;
- const g=l.g=new T.Group();C(g,.11,.14,.3,0x222228).rotation.x=Math.PI/2;
+ const g=l.g=new T.Group();g.userData.lamp=l;C(g,.11,.14,.3,0x222228).rotation.x=Math.PI/2;
  l.lens=M(g,new T.CircleGeometry(.11,16),flat(0xffffff),0,0,.155);
  const cg=new T.ConeGeometry(1,1,28,1,true);cg.translate(0,-.5,0);cg.rotateX(-Math.PI/2);
  l.cone=new T.Mesh(cg,new T.MeshBasicMaterial({transparent:true,opacity:.05,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,clippingPlanes:batas}));
@@ -315,10 +315,13 @@ const ptrs=new Map();let pinch=0;const jarak=()=>{const v=[...ptrs.values()];ret
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0),cv=R.domElement;let drag=null;
 function cast(e){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera)}
 cv.onpointerdown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);if(ptrs.size>1){drag=null;pinch=jarak();return}cast(e);
- if(sel&&ring.visible){const pf=ray.ray.intersectPlane(floor,new T.Vector3());if(pf&&!ray.intersectObjects(items.children,true).length){const dx=pf.x-sel.position.x,dz=pf.z-sel.position.z,dd=Math.hypot(dx,dz),rr=radiusObj(sel)+.05;if(dd>rr&&dd<rr+.45){drag={x:e.clientX,y:e.clientY,rot:1,ang:Math.atan2(dz,dx)};return}}}let o=ray.intersectObjects(items.children,true)[0];
+ if(sel&&ring.visible){const pf=ray.ray.intersectPlane(floor,new T.Vector3());if(pf&&!ray.intersectObjects(items.children,true).length){const dx=pf.x-sel.position.x,dz=pf.z-sel.position.z,dd=Math.hypot(dx,dz),rr=radiusObj(sel)+.05;if(dd>rr&&dd<rr+.45){drag={x:e.clientX,y:e.clientY,rot:1,ang:Math.atan2(dz,dx)};return}}}{const hL=ray.intersectObjects(lamps.map(l=>l.g),true)[0];let lh=null;if(hL){let q=hL.object;while(q&&!q.userData.lamp)q=q.parent;lh=q?q.userData.lamp:null}
+  if(lh){selL=lh;pick(null);drag={lamp:lh};posArah();kotor=3;return}
+  if(selL&&!ray.intersectObjects(items.children,true).length){selL=null;posArah()}}
+let o=ray.intersectObjects(items.children,true)[0];
  if(!o){const pq=ray.ray.intersectPlane(floor,new T.Vector3());if(pq){let best=null,bd=1e9;items.children.forEach(g=>{const dd=Math.hypot(g.position.x-pq.x,g.position.z-pq.z)-radiusObj(g);if(dd<.3&&dd<bd){bd=dd;best=g}});if(best)o={object:best}}}drag={x:e.clientX,y:e.clientY};
  if(o){o=o.object;while(o.parent!=items)o=o.parent;tab=2;pick(o);const p=ray.ray.intersectPlane(floor,new T.Vector3());if(p){drag.o=o;drag.off=o.position.clone().sub(p)}}else pick(null)};
-cv.onpointermove=e=>{const pp=ptrs.get(e.pointerId);if(pp){pp.x=e.clientX;pp.y=e.clientY}if(ptrs.size>1){const d=jarak();if(pinch>0&&d>0){dist=Math.max(ZMIN,Math.min(ZMAX,dist*pinch/d));cam()}pinch=d;return}if(!drag)return;if(drag.rot){cast(e);const pf=ray.ray.intersectPlane(floor,new T.Vector3());if(pf&&sel){const ang=Math.atan2(pf.z-sel.position.z,pf.x-sel.position.x);let dl=ang-drag.ang;if(dl>Math.PI)dl-=2*Math.PI;if(dl<-Math.PI)dl+=2*Math.PI;sel.rotation.y-=dl;drag.ang=ang;kotor=3}return}if(drag.o){cast(e);const p=ray.ray.intersectPlane(floor,new T.Vector3());if(!p)return;p.add(drag.off);drag.o.position.x=Math.max(.1-W/2,Math.min(W/2-.1,p.x));drag.o.position.z=Math.max(2.1-D,Math.min(1.9,p.z));ring.position.set(drag.o.position.x,.02,drag.o.position.z)}
+cv.onpointermove=e=>{const pp=ptrs.get(e.pointerId);if(pp){pp.x=e.clientX;pp.y=e.clientY}if(ptrs.size>1){const d=jarak();if(pinch>0&&d>0){dist=Math.max(ZMIN,Math.min(ZMAX,dist*pinch/d));cam()}pinch=d;return}if(!drag)return;if(drag.lamp){const L2=drag.lamp,pl=new T.Plane(new T.Vector3(0,0,1),-RZ[L2.rail]),pt=new T.Vector3();cast(e);if(ray.ray.intersectPlane(pl,pt)){L2.x=Math.max(.1-W/2,Math.min(W/2-.1,pt.x));upd(L2);posArah();kotor=3}return}if(drag.rot){cast(e);const pf=ray.ray.intersectPlane(floor,new T.Vector3());if(pf&&sel){const ang=Math.atan2(pf.z-sel.position.z,pf.x-sel.position.x);let dl=ang-drag.ang;if(dl>Math.PI)dl-=2*Math.PI;if(dl<-Math.PI)dl+=2*Math.PI;sel.rotation.y-=dl;drag.ang=ang;kotor=3}return}if(drag.o){cast(e);const p=ray.ray.intersectPlane(floor,new T.Vector3());if(!p)return;p.add(drag.off);drag.o.position.x=Math.max(.1-W/2,Math.min(W/2-.1,p.x));drag.o.position.z=Math.max(2.1-D,Math.min(1.9,p.z));ring.position.set(drag.o.position.x,.02,drag.o.position.z)}
  else{az=Math.max(-90,Math.min(90,az-(e.clientX-drag.x)*.35));el=Math.max(0,Math.min(90,el+(e.clientY-drag.y)*.35));drag.x=e.clientX;drag.y=e.clientY;cam()}};
 cv.onpointerup=cv.onpointercancel=e=>{ptrs.delete(e.pointerId);drag=null;pinch=ptrs.size>1?jarak():0};
 cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(ZMIN,Math.min(ZMAX,dist*(1+e.deltaY*.0015)));cam()},{passive:false});
@@ -368,7 +371,7 @@ function buka(hal){modal.hidden=false;kotak.innerHTML='';const judul=t=>E('h1',k
   a('aset/email.png','Kasih Feedback mu','mailto:budiipertiwik@gmail.com?subject='+encodeURIComponent("Feedback Simulasi Panggung Yakuza'54")+'&body='+encodeURIComponent('Halo, saya mau memberi feedback:\n\n'))}
  if(!diAwal)b('Tutup',masuk);else if(hal!='awal')b('Kembali',()=>buka('awal'))}
 let diAwal=true,sudah=false;
-let pesanData='',ubahUkuran=false;
+let pesanData='',ubahUkuran=false,selL=null,arahEl=null;
 // Ubah ukuran panggung di dalam game: benda, aktor, lampu, dan mic tetap, yang di luar area digeser masuk
 function ubahPanggung(n){const W2=n==4?6:n,D2=n==4?4:6;ukuran(W2,D2);
  const cx=v=>Math.max(.1-W2/2,Math.min(W2/2-.1,v)),cz=v=>Math.max(2.1-D2,Math.min(1.9,v));
@@ -433,3 +436,20 @@ function tanyaSimpan(){if(document.getElementById('tanya'))return;
  const keluar=()=>{t.remove();diAwal=true;buka('awal')};
  t.querySelector('[data-y]').onclick=()=>{const d=simpanan();d['Adegan '+(Object.keys(d).length+1)]=snap();tulis(d);keluar()};
  t.querySelector('[data-t]').onclick=keluar}
+
+// Pilih lampu lalu geser: tombol arah U (utara/belakang), S (selatan/depan), T (timur/kanan), B (barat/kiri)
+function langkahArah(d){if(!selL)return;const L2=selL;
+ if(d=='U')L2.rail=Math.min(2,L2.rail+1);
+ if(d=='S')L2.rail=Math.max(0,L2.rail-1);
+ if(d=='T')L2.x=Math.max(.1-W/2,Math.min(W/2-.1,L2.x+.25));
+ if(d=='B')L2.x=Math.max(.1-W/2,Math.min(W/2-.1,L2.x-.25));
+ upd(L2);posArah();simpanOtomatis();kotor=3}
+function buatArah(){arahEl=document.createElement('div');arahEl.id='arah';
+ const kisi=[['',''],['U','▲ Atas: rel belakang'],['',''],['B','◄ Kiri'],['',''],['T','► Kanan'],['',''],['S','▼ Bawah: rel depan'],['','']];
+ kisi.forEach(([t,nm])=>{const b=document.createElement('button');b.textContent={U:'▲',S:'▼',T:'►',B:'◄'}[t]||'';b.setAttribute('aria-label',nm);b.title=nm;if(!t){b.disabled=true;b.style.visibility='hidden'}
+  b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(t)langkahArah(t)};arahEl.appendChild(b)});
+ V.appendChild(arahEl)}
+function posArah(){if(!arahEl)buatArah();if(!selL){arahEl.style.display='none';return}
+ const v=new T.Vector3(selL.x,RY-.18,RZ[selL.rail]).project(camera);const r=cv.getBoundingClientRect(),vr=V.getBoundingClientRect();
+ arahEl.style.display='grid';arahEl.style.left=((v.x+1)/2*r.width+(r.left-vr.left)+64)+'px';arahEl.style.top=((-v.y+1)/2*r.height+(r.top-vr.top))+'px'}
+(function arahLoop(){posArah();requestAnimationFrame(arahLoop)})();

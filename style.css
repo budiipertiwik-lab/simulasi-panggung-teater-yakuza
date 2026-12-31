@@ -135,3 +135,8 @@ aside .row{gap:6px}
 .tanya-row button{width:100%;min-height:48px;padding:12px;background:linear-gradient(180deg,rgba(27,42,49,.85),rgba(16,26,31,.9));border:1px solid #ffe9a8;color:#fff;font:700 17px Georgia,serif;font-variant:small-caps;letter-spacing:.08em;text-shadow:0 0 6px #ffe9a8,0 1px 3px #000;border-radius:2px;cursor:pointer;animation:hintPulse 1.6s ease-in-out infinite}
 .tanya-row button:hover{background:linear-gradient(90deg,transparent,#1f3038 25%,#1f3038 75%,transparent);border-color:#fff1b8}
 @keyframes goyangTanya{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+/* Tombol arah mata angin untuk memindahkan lampu */
+#arah{position:absolute;display:none;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px);gap:4px;z-index:6;transform:translate(-50%,-50%)}
+#arah button{width:38px;height:38px;padding:0;border-radius:50%;border:2px solid #e3a94b;background:radial-gradient(circle,#2a2014 0%,#0d0a06 100%);color:#f7e7b4;font:700 14px Georgia,serif;box-shadow:0 0 12px #e3a94b88;cursor:pointer;touch-action:none;user-select:none}
+#arah button:active{background:#e3a94b;color:#0d0a06}
