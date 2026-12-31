@@ -64,7 +64,7 @@ const dinding=grup(1);
 const samping=grup(2);
 const batas=[new T.Plane(new T.Vector3(1,0,0),3.2),new T.Plane(new T.Vector3(-1,0,0),3.2),new T.Plane(new T.Vector3(0,0,1),2.05),new T.Plane(new T.Vector3(0,1,0),0)];
 const RY=5.4,RZ=[1.4,0,-1.4],RN=['Rigging 1 (depan)','Rigging 2 (tengah)','Rigging 3 (belakang)'];
-RZ.forEach((z,i)=>{const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#e3a94b';x.font='bold 40px sans-serif';x.textAlign='center';x.fillText('Rigging '+(i+1),128,46);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));s.position.set(-2.7,4.33,z);s.scale.set(.8,.2,1);scene.add(s)});
+RZ.forEach((z,i)=>{const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#e3a94b';x.font='bold 40px sans-serif';x.textAlign='center';x.fillText('Rigging '+(i+1),128,46);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));s.position.set(-2.7,RY+.42,z);s.scale.set(.8,.2,1);scene.add(s)});
 const papan=scene.children.filter(o=>o.isSprite);papan.forEach(s=>scene.remove(s));
 const pintu=grup(3);
 const rel=RZ.map((z,i)=>{const n=scene.children.length;for(const y of[RY,RY+.12])C(scene,.025,.025,6.4,flat(0x55555f),0,y,z).rotation.z=Math.PI/2;for(let x=-3;x<=3;x+=.5)B(scene,.02,.12,.02,flat(0x55555f),x,RY+.06,z);const g=grup(n);g.add(papan[i]);return g});
