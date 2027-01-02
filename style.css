@@ -256,3 +256,5 @@ aside > #body > div:not(.card):not(.sec):not(.row){font:400 12px/1.6 Inter,syste
 aside button{min-height:40px}
 aside .card .row.head button{min-height:40px}
 aside .card .row:not(.head) button{min-height:40px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:60;background:#17131a;border:1px solid #d8b46a88;color:#f3dca0;border-radius:12px;padding:10px 16px;font:500 13px Inter,system-ui,sans-serif;box-shadow:0 10px 30px #000a;transition:opacity .25s,transform .25s;max-width:min(92vw,420px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
